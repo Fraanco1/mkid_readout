@@ -1,0 +1,69 @@
+#-----------------------------------------------------------
+# Vivado v2020.1 (64-bit)
+# SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
+# IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
+# Start of session at: Wed Jun 24 15:58:13 2026
+# Process ID: 528638
+# Current directory: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout
+# Command line: vivado -mode batch -source scripts/create_dds_ip.tcl -project mkid_readout.xpr
+# Log file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/vivado.log
+# Journal file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/vivado.jou
+#-----------------------------------------------------------
+open_project mkid_readout.xpr
+Scanning sources...
+Finished scanning sources
+source scripts/create_dds_ip.tcl
+# set ip_name dds_tone
+# set existing [get_ips -quiet -filter {IPDEF =~ *xilinx.com:ip:dds_compiler*}]
+# if {[llength $existing] == 0} {
+#     puts "Creating DDS Compiler IP '$ip_name'..."
+#     create_ip \
+#         -name        dds_compiler \
+#         -vendor      xilinx.com   \
+#         -library     ip           \
+#         -version     6.0          \
+#         -module_name $ip_name
+#     set target_ip $ip_name
+# } else {
+#     set target_ip [lindex $existing 0]
+#     puts "DDS Compiler IP already exists as '$target_ip'. Updating configuration..."
+# }
+Creating DDS Compiler IP 'dds_tone'...
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/tools/Xilinx/Vivado/2020.1/data/ip'.
+# set_property -dict [list \
+#     CONFIG.PartsPresent      {Phase_Generator_and_SIN_COS_LUT} \
+#     CONFIG.Phase_Increment   {Programmable}                     \
+#     CONFIG.Parameter_Entry   {Hardware_Parameters}              \
+#     CONFIG.Phase_Width       {32}                               \
+#     CONFIG.Output_Width      {14}                               \
+#     CONFIG.Output_Selection  {Sine_and_Cosine}                  \
+#     CONFIG.Noise_Shaping     {Phase_Dithering}                  \
+#     CONFIG.Has_Phase_Out     {false}                            \
+#     CONFIG.S_PHASE_Has_TUSER {Not_Required}                     \
+#     CONFIG.M_DATA_Has_TUSER  {Not_Required}                     \
+#     CONFIG.DATA_Has_TLAST    {Not_Required}                     \
+# ] [get_ips $target_ip]
+WARNING: [Vivado 12-818] No files matched '*'
+# generate_target {instantiation_template} \
+#     [get_files -of_objects [get_ips $target_ip] -filter {FILE_TYPE == IP}]
+# set sv_file [file normalize \
+#     "[get_property DIRECTORY [current_project]]/mkid_readout.srcs/sources_1/new/tone_generator.sv"]
+# if {[llength [get_files -quiet $sv_file]] == 0} {
+#     add_files -norecurse $sv_file
+#     set_property FILE_TYPE {SystemVerilog} [get_files $sv_file]
+#     puts "Added tone_generator.sv to project."
+# } else {
+#     puts "tone_generator.sv already in project."
+# }
+Added tone_generator.sv to project.
+ERROR: [Vivado 12-1341] Failed to get property 'MODULE_NAME' on IP 'dds_tone'.
+ERROR: [Common 17-39] 'get_property' failed due to earlier errors.
+
+    while executing
+"get_property MODULE_NAME [get_ips $target_ip]"
+    invoked from within
+"puts "Done. DDS IP module name: [get_property MODULE_NAME [get_ips $target_ip]]""
+    (file "scripts/create_dds_ip.tcl" line 53)
+INFO: [Common 17-206] Exiting Vivado at Wed Jun 24 15:58:20 2026...
