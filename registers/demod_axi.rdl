@@ -1,0 +1,68 @@
+// SystemRDL register description for demod_axi
+// Base address: 0x43C10000  (assigned in block design)
+//
+// Generate C header:
+//   peakrdl cheader registers/demod_axi.rdl -o registers/demod_axi.h
+
+addrmap demod_axi {
+    default hw = r;
+    default sw = rw;
+
+    // --- NCO tuning words (one per tone) ---------------------------------
+    // f_k = phase_inc[k] * f_clk / 2^32
+    // Example: 10 MHz at 125 MHz clock → 343597384
+    regfile phase_inc_regfile {
+        default hw = r;
+        default sw = rw;
+        reg phase_inc_reg {
+            field {} phase_inc[32] = 0;
+        };
+        phase_inc_reg phase_inc @ 0x0;
+    };
+
+    // Instantiate 16 phase_inc registers at 0x000–0x03C
+    phase_inc_regfile ch[16] @ 0x000 += 4;
+
+    // --- Tone enable mask ------------------------------------------------
+    reg tone_en_reg {
+        default hw = r;
+        default sw = rw;
+        field {} tone_en[16] = 0;   // bit k=1 enables tone k
+    };
+    tone_en_reg tone_en @ 0x040;
+
+    // --- Integration length ----------------------------------------------
+    // Number of ADC samples accumulated per I/Q output.
+    // Time resolution = acc_len / f_clk  (default 1000 → 8 µs at 125 MHz)
+    reg acc_len_reg {
+        default hw = r;
+        default sw = rw;
+        field {} acc_len[20] = 1000;
+    };
+    acc_len_reg acc_len @ 0x044;
+
+    // --- I results (read-only) -------------------------------------------
+    // Signed 32-bit: accumulated I channel for tone k, updated every acc_len samples.
+    // Value = acc[47:16] (upper 32 bits of 48-bit accumulator).
+    // Amplitude: A = 2 * sqrt(I^2 + Q^2) / (acc_len * 8191^2)
+    regfile i_result_regfile {
+        default hw = w;
+        default sw = r;
+        reg i_result_reg {
+            field {} i_result[32] = 0;
+        };
+        i_result_reg i_result @ 0x0;
+    };
+    i_result_regfile ch_i[16] @ 0x080 += 4;
+
+    // --- Q results (read-only) -------------------------------------------
+    regfile q_result_regfile {
+        default hw = w;
+        default sw = r;
+        reg q_result_reg {
+            field {} q_result[32] = 0;
+        };
+        q_result_reg q_result @ 0x0;
+    };
+    q_result_regfile ch_q[16] @ 0x0C0 += 4;
+};

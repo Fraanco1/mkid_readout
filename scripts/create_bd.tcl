@@ -2,11 +2,16 @@
 #
 # Hierarchy:
 #   ps7 (Zynq PS7)
-#     └─ M_AXI_GP0 ──► axi_smc (SmartConnect) ──► tone_gen_axi_0
+#     └─ M_AXI_GP0 ──► axi_smc (SmartConnect 1→2) ──► tone_gen_axi_0  (TX)
+#                                                   └──► demod_axi_0    (RX)
+#   adc_intf_0  → adc_i/q → demod_axi_0
 #
-# External ports created:
-#   dac_i[13:0]  → I channel to DAC (pin-mapped in XDC)
-#   dac_q[13:0]  → Q channel to DAC (pin-mapped in XDC)
+# External ports created (TX):
+#   dac_dat_o[13:0], dac_clk_o, dac_wrt_o, dac_sel_o, dac_rst_o
+# External ports created (RX):
+#   adc_clk_p, adc_clk_n (diff clock from ADC)
+#   adc_dat_a[13:0], adc_dat_b[13:0] (ADC data)
+#   adc_clk_o[1:0], adc_cdcs_o (clock and control to ADC)
 #
 # Usage (Vivado TCL console):
 #   source scripts/create_bd.tcl
@@ -88,6 +93,7 @@ create_bd_cell -type ip \
     axi_smc
 
 set_property CONFIG.NUM_SI {1} [get_bd_cells axi_smc]
+set_property CONFIG.NUM_MI {2} [get_bd_cells axi_smc]
 
 connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
@@ -124,6 +130,65 @@ connect_bd_net \
 connect_bd_intf_net \
     [get_bd_intf_pins axi_smc/M00_AXI] \
     [get_bd_intf_pins tone_gen_axi_0/S_AXI]
+
+# ---- demod_axi_wrap (module reference) ----------------------------------
+set demod_wrap_file [file normalize \
+    "[get_property DIRECTORY [current_project]]/mkid_readout.srcs/sources_1/new/demod_axi_wrap.v"]
+if {[llength [get_files -quiet $demod_wrap_file]] == 0} {
+    add_files -norecurse $demod_wrap_file
+}
+update_compile_order -fileset sources_1
+
+create_bd_cell -type module -reference demod_axi_wrap demod_axi_0
+
+connect_bd_net \
+    [get_bd_pins ps7/FCLK_CLK0] \
+    [get_bd_pins demod_axi_0/s_axi_aclk]
+
+connect_bd_net \
+    [get_bd_pins rst_125M/peripheral_aresetn] \
+    [get_bd_pins demod_axi_0/s_axi_aresetn]
+
+connect_bd_intf_net \
+    [get_bd_intf_pins axi_smc/M01_AXI] \
+    [get_bd_intf_pins demod_axi_0/S_AXI]
+
+# ---- adc_intf (module reference) ----------------------------------------
+set adc_file [file normalize \
+    "[get_property DIRECTORY [current_project]]/mkid_readout.srcs/sources_1/new/adc_intf.v"]
+if {[llength [get_files -quiet $adc_file]] == 0} {
+    add_files -norecurse $adc_file
+}
+update_compile_order -fileset sources_1
+
+create_bd_cell -type module -reference adc_intf adc_intf_0
+
+connect_bd_net \
+    [get_bd_pins ps7/FCLK_CLK0] \
+    [get_bd_pins adc_intf_0/fclk]
+
+# Connect ADC outputs to demodulator inputs
+connect_bd_net \
+    [get_bd_pins adc_intf_0/adc_i] \
+    [get_bd_pins demod_axi_0/adc_i]
+connect_bd_net \
+    [get_bd_pins adc_intf_0/adc_q] \
+    [get_bd_pins demod_axi_0/adc_q]
+
+# ---- ADC external ports -------------------------------------------------
+create_bd_port -dir I adc_clk_p
+create_bd_port -dir I adc_clk_n
+create_bd_port -dir I -from 13 -to 0 adc_dat_a
+create_bd_port -dir I -from 13 -to 0 adc_dat_b
+create_bd_port -dir O -from 1  -to 0 adc_clk_o
+create_bd_port -dir O           adc_cdcs_o
+
+connect_bd_net [get_bd_pins adc_intf_0/adc_clk_p]  [get_bd_ports adc_clk_p]
+connect_bd_net [get_bd_pins adc_intf_0/adc_clk_n]  [get_bd_ports adc_clk_n]
+connect_bd_net [get_bd_pins adc_intf_0/adc_dat_a]  [get_bd_ports adc_dat_a]
+connect_bd_net [get_bd_pins adc_intf_0/adc_dat_b]  [get_bd_ports adc_dat_b]
+connect_bd_net [get_bd_pins adc_intf_0/adc_clk_o]  [get_bd_ports adc_clk_o]
+connect_bd_net [get_bd_pins adc_intf_0/adc_cdcs_o] [get_bd_ports adc_cdcs_o]
 
 # ---- Clocking Wizard: 250 MHz + 250 MHz@-45 deg for DAC ODDR -----------
 # MMCM: 125 MHz in → 250 MHz (WRT) + 250 MHz@-45 deg (CLK)
@@ -213,6 +278,24 @@ if {$seg ne ""} {
     puts "Assign the address manually in the Address Editor."
 }
 
+# demod_axi lives at 0x43C10000 (256 B covers 0x000–0x0FF)
+set seg2 [get_bd_addr_segs -quiet \
+    {ps7/Data/SEG_demod_axi_0_reg0}]
+if {$seg2 eq ""} {
+    set seg2 [lindex [get_bd_addr_segs \
+        -of_objects [get_bd_addr_spaces ps7/Data] \
+        -filter {NAME =~ "*demod_axi*"}] 0]
+}
+
+if {$seg2 ne ""} {
+    set_property offset 0x43C10000 $seg2
+    set_property range  4096       $seg2
+    puts "Assigned demod_axi_0 to 0x43C10000, range 4 KB"
+} else {
+    puts "WARNING: Could not find address segment for demod_axi_0."
+    puts "Assign the address manually in the Address Editor."
+}
+
 # ---- Validate and save --------------------------------------------------
 validate_bd_design
 save_bd_design
@@ -244,8 +327,10 @@ if {[llength $wrapper] > 0} {
 puts ""
 puts "Done. Block design summary:"
 puts "  PS7 FCLK0               = 125 MHz"
-puts "  tone_gen_axi base addr  = 0x43C00000"
+puts "  tone_gen_axi base addr  = 0x43C00000  (256 B)"
+puts "  demod_axi    base addr  = 0x43C10000  (4 KB)"
 puts "  AXI GP0 data width      = 32 bit"
 puts "  MMCM (clk_dac)          : 250 MHz + 250 MHz@-45 deg"
 puts "  DAC ports (interleaved) : dac_dat_o\[13:0\], dac_clk_o, dac_wrt_o, dac_sel_o, dac_rst_o"
-puts "  OUT1=I (channel A), OUT2=Q (channel B) via ODDR in dac_oddr.v"
+puts "  ADC ports               : adc_clk_p/n, adc_dat_a\[13:0\], adc_dat_b\[13:0\]"
+puts "                            adc_clk_o\[1:0\], adc_cdcs_o"

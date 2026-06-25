@@ -53,11 +53,19 @@ This project implements a heterodyne IQ readout system for up to 16 MKIDs simult
                          │   IQ Mixer (RX)     │◄── LO (same)
                          │   MMIQ-0416LS       │
                          └──────┬──────────────┘
-                                │
-                    ┌───────────────────────────────────┐
-                    │       FPGA (PL) — RX path         │
-                    │   (demodulator — to be built)     │
-                    └───────────────────────────────────┘
+                                │ I_rx, Q_rx (IF, ~DC to 60 MHz)
+                    ┌───────────────────────────────────────┐
+                    │         FPGA (PL) — RX path           │
+                    │  adc_intf_0                           │
+                    │   ├─ IBUFDS (adc_clk_p/n, timing)    │
+                    │   ├─ ODDR  → adc_clk_o (125 MHz)     │
+                    │   └─ IOB FFs → adc_i[13:0], adc_q    │
+                    │                  ↓                    │
+                    │  demod_axi_0  (16-channel DDC)        │
+                    │   ├─ 16 × DDS NCO (dds_tone IP)       │
+                    │   ├─ multiply + accumulate N_acc samp │
+                    │   └─ AXI4-Lite results → PS (ARM)     │
+                    └───────────────────────────────────────┘
 ```
 
 The FPGA operates entirely at IF frequencies (DC to ~60 MHz). The external IQ mixers handle upconversion and downconversion between IF and RF.
@@ -94,11 +102,14 @@ mkid_bd_wrapper              (Vivado block design wrapper)
 └── mkid_bd
     ├── ps7                  (Zynq PS7 — ARM cores, AXI master)
     ├── rst_125M             (proc_sys_reset)
-    ├── axi_smc              (AXI SmartConnect)
-    ├── tone_gen_axi_0       (tone_gen_axi_wrap.v → tone_gen_axi.sv)
+    ├── axi_smc              (AXI SmartConnect 1→2)
+    ├── tone_gen_axi_0       (tone_gen_axi_wrap.v → tone_gen_axi.sv)   [TX]
     │   └── tone_generator   (16 × DDS + 4-stage adder tree)
-    ├── clk_dac              (Clocking Wizard: 250 MHz + 250 MHz@−45°)
-    └── dac_oddr_0           (dac_oddr.v — ODDR interface for AD9767)
+    ├── clk_dac              (Clocking Wizard: 250 MHz + 250 MHz@−45°) [TX]
+    ├── dac_oddr_0           (dac_oddr.v — ODDR interface for AD9767)  [TX]
+    ├── adc_intf_0           (adc_intf.v — LTC2145-14 capture)         [RX]
+    └── demod_axi_0          (demod_axi_wrap.v → demod_axi.sv)         [RX]
+        └── demod_core       (16-channel DDC: NCO × multiply × accumulate)
 ```
 
 #### `dds_tone` — Xilinx DDS Compiler v6.0
@@ -150,10 +161,14 @@ mkid_readout/
 │   ├── sources_1/
 │   │   ├── ip/dds_tone/              Xilinx DDS Compiler v6.0 IP instance
 │   │   └── new/
-│   │       ├── tone_generator.sv     16-channel DDS bank + adder tree
-│   │       ├── tone_gen_axi.sv       AXI4-Lite register file
-│   │       ├── tone_gen_axi_wrap.v   Plain-Verilog BD wrapper
-│   │       └── dac_oddr.v            AD9767 interleaved DDR interface
+│   │       ├── tone_generator.sv     16-channel DDS bank + adder tree       [TX]
+│   │       ├── tone_gen_axi.sv       AXI4-Lite register file (TX)           [TX]
+│   │       ├── tone_gen_axi_wrap.v   Plain-Verilog BD wrapper               [TX]
+│   │       ├── dac_oddr.v            AD9767 interleaved DDR interface        [TX]
+│   │       ├── adc_intf.v            LTC2145-14 capture (ODDR clock + IOB)  [RX]
+│   │       ├── demod_core.sv         16-channel DDC: NCO × mul × accumulate [RX]
+│   │       ├── demod_axi.sv          AXI4-Lite register file (RX)           [RX]
+│   │       └── demod_axi_wrap.v      Plain-Verilog BD wrapper               [RX]
 │   ├── constrs_1/
 │   │   └── new/
 │   │       └── redpitaya_125_14.xdc  Pin constraints (XC7Z010 CLG400C)
@@ -164,8 +179,10 @@ mkid_readout/
 │   ├── create_bd.tcl             Rebuilds the full block design from scratch
 │   └── create_dds_ip.tcl         Creates and configures the dds_tone IP
 ├── registers/
-│   ├── tone_gen_axi.rdl          SystemRDL register description
-│   └── tone_gen_axi.h            Generated C header (peakrdl-cheader)
+│   ├── tone_gen_axi.rdl          SystemRDL register description (TX)
+│   ├── tone_gen_axi.h            Generated C header
+│   ├── demod_axi.rdl             SystemRDL register description (RX)
+│   └── demod_axi.h               Generated C header
 └── software/
     ├── tone_control.py           Board control script (uses /dev/mem + systemrdl)
     └── simulate.py               Numerical simulation + FFT spectrum verification
@@ -231,13 +248,76 @@ To reload the default RedPitaya bitstream:
 /opt/redpitaya/sbin/overlay.sh v0.94
 ```
 
-### Updating the C header
+### Updating the C headers
 
-If `tone_gen_axi.rdl` changes, regenerate `tone_gen_axi.h`:
+If the RDL files change, regenerate headers:
 
 ```bash
-peakrdl cheader registers/tone_gen_axi.rdl -o registers/tone_gen_axi.h
+peakrdl c-header registers/tone_gen_axi.rdl -o registers/tone_gen_axi.h
+peakrdl c-header registers/demod_axi.rdl    -o registers/demod_axi.h
 ```
+
+---
+
+## Receive Path (implemented)
+
+### Architecture
+
+Each resonator tone at IF frequency `f_k` produces I and Q channels at the ADC:
+
+```
+adc_i[n] = (A/2) · cos(2π · f_k · n · T + φ)
+adc_q[n] = (A/2) · sin(2π · f_k · n · T + φ)
+```
+
+where `A` is the transmission amplitude and `φ` is the phase shift through the resonator. The DDC recovers the complex amplitude by multiplying by a local NCO at `f_k` and accumulating `N_acc` samples:
+
+```
+I_acc = Σ [adc_i · cos(ω_k · n) + adc_q · sin(ω_k · n)]  →  (N_acc · A/2) · cos(φ)
+Q_acc = Σ [adc_q · cos(ω_k · n) − adc_i · sin(ω_k · n)]  →  (N_acc · A/2) · sin(φ)
+```
+
+From these: amplitude `A ∝ sqrt(I² + Q²)` and phase `φ = atan2(Q, I)`.
+
+### Time Resolution
+
+| `acc_len` | Update rate | Time resolution |
+|---|---|---|
+| 1,000 | 125 kHz | 8 µs |
+| 10,000 | 12.5 kHz | 80 µs |
+| 100,000 | 1.25 kHz | 800 µs |
+
+For MKID photon detection (Al quasiparticle lifetime τ ≈ 100 µs), use `acc_len = 1000` to get ~50 samples per photon pulse.
+
+### Module Hierarchy (RX)
+
+```
+adc_intf.v
+  IBUFDS   — terminates adc_clk_p/n (DIFF_HSTL_I_18); output unused for logic
+  ODDR ×2  — forwards fclk → adc_clk_o[1:0] (125 MHz clock to ADC)
+  IOB FFs  — captures adc_dat_a/b on fclk with IOB placement
+
+demod_core.sv  (instantiated inside demod_axi.sv)
+  dds_tone ×16     — NCO per tone (same IP as TX, 8-cycle pipeline)
+  delay line ×8    — aligns adc_i/q with DDS output
+  multiplier ×4×16 — adc_i×cos, adc_q×sin, adc_q×cos, adc_i×sin (inferred DSP48)
+  combiner  ×16    — I_mix = ic+qs, Q_mix = qc−is (29-bit signed)
+  48-bit accumulator ×16 — continuous, resets every acc_len samples
+```
+
+### Register Map
+
+Defined in `registers/demod_axi.rdl`. AXI base address: `0x43C10000`.
+
+| Offset | Register | Description |
+|---|---|---|
+| `0x000–0x03C` | `phase_inc[0..15]` | NCO tuning words (same formula as TX) |
+| `0x040` | `tone_en[15:0]` | Bit k = 1 enables tone k |
+| `0x044` | `acc_len[19:0]` | Samples per integration window (default 1000) |
+| `0x080–0x0BC` | `i_result[0..15]` | Accumulated I, read-only, 32-bit signed |
+| `0x0C0–0x0FC` | `q_result[0..15]` | Accumulated Q, read-only, 32-bit signed |
+
+Result scaling: `i_result = acc[47:16]`, i.e., the 48-bit accumulator divided by 2^16.
 
 ---
 
@@ -291,6 +371,9 @@ FFT comparison with the Python model.
 
 ## To Do
 
-- [ ] RX demodulator: 16-channel NCO + mixer + accumulator to extract I/Q per tone
-- [ ] ADC path integration (block design + constraints)
-- [ ] Amplitude scaling per tone
+- [x] TX: multi-tone IQ generator (16 × DDS, AXI4-Lite control, AD9767 DDR interface)
+- [x] RX: ADC interface (LTC2145-14, IOB capture, ODDR clock output)
+- [x] RX: 16-channel DDC (NCO × multiply × accumulate, AXI4-Lite results)
+- [ ] AXI DMA: stream I/Q results to DDR memory, PS interrupt — for high-rate logging
+- [ ] Software: demodulator control script (set tones, read I/Q, compute A and φ)
+- [ ] Calibration: per-tone amplitude/phase reference measurement

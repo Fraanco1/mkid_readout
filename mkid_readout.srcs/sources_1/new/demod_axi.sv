@@ -1,0 +1,197 @@
+// Demodulator with AXI4-Lite register interface.
+//
+// Instantiates 16-channel DDC (demod_core) and exposes its control and
+// results through AXI4-Lite registers.
+//
+// Register map (byte addresses, 32-bit words):
+//   0x000–0x03C : phase_inc[0..15]   NCO tuning words, f = phase_inc·f_clk/2^32
+//   0x040       : tone_en[15:0]      enable mask (reset to 0 = all silent)
+//   0x044       : acc_len[19:0]      samples per integration window (reset to 1000)
+//   0x080–0x0BC : i_result[0..15]   accumulated I per tone (RO, 32-bit signed)
+//   0x0C0–0x0FC : q_result[0..15]   accumulated Q per tone (RO, 32-bit signed)
+//
+// Word address wa = addr[9:2] (8 bits):
+//   wa = 0x00–0x0F  → phase_inc[wa[3:0]]
+//   wa = 0x10       → tone_en
+//   wa = 0x11       → acc_len
+//   wa = 0x20–0x2F  → i_result[wa[3:0]]  (read-only)
+//   wa = 0x30–0x3F  → q_result[wa[3:0]]  (read-only)
+
+module demod_axi #(
+    parameter int N_TONES = 16,
+    parameter int ADC_W   = 14
+) (
+    input  logic        s_axi_aclk,
+    input  logic        s_axi_aresetn,
+
+    // Write address channel
+    input  logic [9:0]  s_axi_awaddr,
+    input  logic [2:0]  s_axi_awprot,
+    input  logic        s_axi_awvalid,
+    output logic        s_axi_awready,
+
+    // Write data channel
+    input  logic [31:0] s_axi_wdata,
+    input  logic [3:0]  s_axi_wstrb,
+    input  logic        s_axi_wvalid,
+    output logic        s_axi_wready,
+
+    // Write response channel
+    output logic [1:0]  s_axi_bresp,
+    output logic        s_axi_bvalid,
+    input  logic        s_axi_bready,
+
+    // Read address channel
+    input  logic [9:0]  s_axi_araddr,
+    input  logic [2:0]  s_axi_arprot,
+    input  logic        s_axi_arvalid,
+    output logic        s_axi_arready,
+
+    // Read data channel
+    output logic [31:0] s_axi_rdata,
+    output logic [1:0]  s_axi_rresp,
+    output logic        s_axi_rvalid,
+    input  logic        s_axi_rready,
+
+    // ADC inputs (two's complement, from adc_intf)
+    input  logic signed [ADC_W-1:0] adc_i,
+    input  logic signed [ADC_W-1:0] adc_q
+);
+
+    // ----- Control registers --------------------------------------------
+    logic [31:0]        phase_inc [N_TONES];
+    logic [N_TONES-1:0] tone_en;
+    logic [19:0]        acc_len;
+
+    // ----- Result wires from demod_core ---------------------------------
+    logic signed [31:0] i_result [N_TONES];
+    logic signed [31:0] q_result [N_TONES];
+    logic               result_valid;
+
+    // ----- Write path state ---------------------------------------------
+    logic [7:0]  aw_wa;    // word address: s_axi_awaddr[9:2]
+    logic [31:0] w_data_lat;
+    logic [3:0]  w_strb_lat;
+    logic        aw_done;
+    logic        w_done;
+
+    wire do_write = aw_done & w_done;
+
+    // Write address channel
+    always_ff @(posedge s_axi_aclk or negedge s_axi_aresetn) begin
+        if (!s_axi_aresetn) begin
+            s_axi_awready <= 1'b1;
+            aw_wa         <= '0;
+            aw_done       <= 1'b0;
+        end else if (s_axi_awvalid && s_axi_awready) begin
+            aw_wa         <= s_axi_awaddr[9:2];
+            aw_done       <= 1'b1;
+            s_axi_awready <= 1'b0;
+        end else if (do_write) begin
+            aw_done       <= 1'b0;
+            s_axi_awready <= 1'b1;
+        end
+    end
+
+    // Write data channel
+    always_ff @(posedge s_axi_aclk or negedge s_axi_aresetn) begin
+        if (!s_axi_aresetn) begin
+            s_axi_wready <= 1'b1;
+            w_data_lat   <= '0;
+            w_strb_lat   <= '0;
+            w_done       <= 1'b0;
+        end else if (s_axi_wvalid && s_axi_wready) begin
+            w_data_lat   <= s_axi_wdata;
+            w_strb_lat   <= s_axi_wstrb;
+            w_done       <= 1'b1;
+            s_axi_wready <= 1'b0;
+        end else if (do_write) begin
+            w_done       <= 1'b0;
+            s_axi_wready <= 1'b1;
+        end
+    end
+
+    // Register write + write response
+    always_ff @(posedge s_axi_aclk or negedge s_axi_aresetn) begin
+        if (!s_axi_aresetn) begin
+            s_axi_bvalid <= 1'b0;
+            s_axi_bresp  <= 2'b00;
+            for (int i = 0; i < N_TONES; i++) phase_inc[i] <= '0;
+            tone_en <= '0;
+            acc_len <= 20'd1000;   // default: 8 µs integration at 125 MHz
+        end else begin
+            if (do_write) begin
+                casez (aw_wa)
+                    8'b0000_????: begin
+                        // 0x000–0x03C: phase_inc[0..15]
+                        for (int b = 0; b < 4; b++)
+                            if (w_strb_lat[b])
+                                phase_inc[aw_wa[3:0]][8*b +: 8] <= w_data_lat[8*b +: 8];
+                    end
+                    8'b0001_0000: begin
+                        // 0x040: tone_en (16 bits, byte-strobed)
+                        if (w_strb_lat[0]) tone_en[ 7:0] <= w_data_lat[ 7:0];
+                        if (w_strb_lat[1]) tone_en[15:8] <= w_data_lat[15:8];
+                    end
+                    8'b0001_0001: begin
+                        // 0x044: acc_len (20 bits, byte-strobed)
+                        if (w_strb_lat[0]) acc_len[ 7: 0] <= w_data_lat[ 7: 0];
+                        if (w_strb_lat[1]) acc_len[15: 8] <= w_data_lat[15: 8];
+                        if (w_strb_lat[2]) acc_len[19:16] <= w_data_lat[19:16];
+                    end
+                    default: ;   // result registers are read-only; ignore writes
+                endcase
+                s_axi_bvalid <= 1'b1;
+                s_axi_bresp  <= 2'b00;
+            end
+            if (s_axi_bvalid && s_axi_bready)
+                s_axi_bvalid <= 1'b0;
+        end
+    end
+
+    // ----- Read path ----------------------------------------------------
+    always_ff @(posedge s_axi_aclk or negedge s_axi_aresetn) begin
+        if (!s_axi_aresetn) begin
+            s_axi_arready <= 1'b1;
+            s_axi_rvalid  <= 1'b0;
+            s_axi_rdata   <= '0;
+            s_axi_rresp   <= 2'b00;
+        end else begin
+            if (s_axi_arvalid && s_axi_arready) begin
+                s_axi_arready <= 1'b0;
+                s_axi_rvalid  <= 1'b1;
+                s_axi_rresp   <= 2'b00;
+                casez (s_axi_araddr[9:2])
+                    8'b0000_????: s_axi_rdata <= phase_inc[s_axi_araddr[5:2]];
+                    8'b0001_0000: s_axi_rdata <= {16'h0000, tone_en};
+                    8'b0001_0001: s_axi_rdata <= {12'h000,  acc_len};
+                    8'b0010_????: s_axi_rdata <= i_result[s_axi_araddr[5:2]];
+                    8'b0011_????: s_axi_rdata <= q_result[s_axi_araddr[5:2]];
+                    default:      s_axi_rdata <= '0;
+                endcase
+            end
+            if (s_axi_rvalid && s_axi_rready) begin
+                s_axi_rvalid  <= 1'b0;
+                s_axi_arready <= 1'b1;
+            end
+        end
+    end
+
+    // ----- Demodulator core ---------------------------------------------
+    demod_core #(
+        .N_TONES (N_TONES),
+        .ADC_W   (ADC_W)
+    ) u_demod (
+        .clk          (s_axi_aclk),
+        .rst_n        (s_axi_aresetn),
+        .adc_i        (adc_i),
+        .adc_q        (adc_q),
+        .phase_inc    (phase_inc),
+        .tone_en      (tone_en),
+        .acc_len      (acc_len),
+        .i_result     (i_result),
+        .q_result     (q_result),
+        .result_valid (result_valid)
+    );
+
+endmodule
