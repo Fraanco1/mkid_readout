@@ -257,43 +257,40 @@ connect_bd_net [get_bd_pins dac_oddr_0/dac_sel_o] [get_bd_ports dac_sel_o]
 connect_bd_net [get_bd_pins dac_oddr_0/dac_rst_o] [get_bd_ports dac_rst_o]
 
 # ---- AXI address assignment ---------------------------------------------
-# tone_gen_axi lives at 0x43C00000 in the PS GP0 address space (256 B covers 0x00–0x43)
+# Assign AXI addresses:
+#   tone_gen_axi_0 → 0x43C00000 (256 B)
+#   demod_axi_0    → 0x43C10000 (4 KB)
+#
+# assign_bd_address auto-places the two IPs; the order is non-deterministic
+# and direct assignment would cause a conflict if they land at the same address.
+# Use a 3-step move via a temporary address to avoid the overlap error.
 assign_bd_address
 
-set seg [get_bd_addr_segs -quiet \
-    {ps7/Data/SEG_tone_gen_axi_0_reg0}]
-if {$seg eq ""} {
-    # Fallback: find any segment belonging to tone_gen_axi_0
-    set seg [lindex [get_bd_addr_segs \
-        -of_objects [get_bd_addr_spaces ps7/Data] \
-        -filter {NAME =~ "*tone_gen_axi*"}] 0]
-}
+set seg_tone [lindex [get_bd_addr_segs \
+    -of_objects [get_bd_addr_spaces ps7/Data] \
+    -filter {NAME =~ "*tone_gen_axi*"}] 0]
+set seg_demod [lindex [get_bd_addr_segs \
+    -of_objects [get_bd_addr_spaces ps7/Data] \
+    -filter {NAME =~ "*demod_axi*"}] 0]
 
-if {$seg ne ""} {
-    set_property offset 0x43C00000 $seg
-    set_property range  256        $seg
+if {$seg_tone ne "" && $seg_demod ne ""} {
+    # Step 1: Move demod to a temporary free address (vacates its current slot)
+    set_property range  4096       $seg_demod
+    set_property offset 0x43C20000 $seg_demod
+    # Step 2: Place tone_gen at its final address (now definitely free)
+    set_property range  256        $seg_tone
+    set_property offset 0x43C00000 $seg_tone
+    # Step 3: Place demod at its final address (tone has left 0x43C10000)
+    set_property offset 0x43C10000 $seg_demod
     puts "Assigned tone_gen_axi_0 to 0x43C00000, range 256 B"
+    puts "Assigned demod_axi_0    to 0x43C10000, range 4 KB"
+} elseif {$seg_tone ne ""} {
+    set_property range  256        $seg_tone
+    set_property offset 0x43C00000 $seg_tone
+    puts "Assigned tone_gen_axi_0 to 0x43C00000, range 256 B"
+    puts "WARNING: demod_axi_0 segment not found — assign manually."
 } else {
-    puts "WARNING: Could not find address segment for tone_gen_axi_0."
-    puts "Assign the address manually in the Address Editor."
-}
-
-# demod_axi lives at 0x43C10000 (256 B covers 0x000–0x0FF)
-set seg2 [get_bd_addr_segs -quiet \
-    {ps7/Data/SEG_demod_axi_0_reg0}]
-if {$seg2 eq ""} {
-    set seg2 [lindex [get_bd_addr_segs \
-        -of_objects [get_bd_addr_spaces ps7/Data] \
-        -filter {NAME =~ "*demod_axi*"}] 0]
-}
-
-if {$seg2 ne ""} {
-    set_property offset 0x43C10000 $seg2
-    set_property range  4096       $seg2
-    puts "Assigned demod_axi_0 to 0x43C10000, range 4 KB"
-} else {
-    puts "WARNING: Could not find address segment for demod_axi_0."
-    puts "Assign the address manually in the Address Editor."
+    puts "WARNING: Address segments not found. Assign manually in the Address Editor."
 }
 
 # ---- Validate and save --------------------------------------------------
