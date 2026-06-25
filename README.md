@@ -201,17 +201,34 @@ mkid_readout/
 
 ### Programming the board
 
+RedPitaya OS 2.00+ requires a `.bit.bin` file instead of a raw `.bit` file.
+Convert using the `bootgen` tool (included with Vivado):
+
 ```bash
-# Copy bitstream and software to the RedPitaya
-scp mkid_readout.runs/impl_1/mkid_bd_wrapper.bit root@<ip>:/tmp/
-scp -r registers software root@<ip>:/tmp/mkid_readout/
+# 1. Convert .bit → .bit.bin (run on the host machine)
+cd mkid_readout.runs/impl_1/
+echo "all:{ mkid_bd_wrapper.bit }" > mkid_bd_wrapper.bif
+bootgen -image mkid_bd_wrapper.bif -arch zynq -process_bitstream bin \
+    -o mkid_bd_wrapper.bit.bin -w
 
-# On the RedPitaya: load the bitstream
-cat /tmp/mkid_bd_wrapper.bit > /dev/xdevcfg
+# 2. Copy bitstream and software to the RedPitaya
+scp mkid_bd_wrapper.bit.bin root@<ip>:/root/
+scp -r registers software root@<ip>:/root/mkid_readout/
 
-# Configure tones (example: 16 tones from 10 to 25 MHz)
-cd /tmp/mkid_readout
+# 3. On the RedPitaya: load the bitstream
+fpgautil -b /root/mkid_bd_wrapper.bit.bin
+
+# 4. Verify it loaded
+cat /sys/class/fpga_manager/fpga0/state   # should print "operating"
+
+# 5. Configure tones (example: 16 tones from 10 to 25 MHz)
+cd /root/mkid_readout
 python3 software/tone_control.py --freqs 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+```
+
+To reload the default RedPitaya bitstream:
+```bash
+/opt/redpitaya/sbin/overlay.sh v0.94
 ```
 
 ### Updating the C header
