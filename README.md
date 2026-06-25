@@ -154,9 +154,12 @@ mkid_readout/
 │   │       ├── tone_gen_axi.sv       AXI4-Lite register file
 │   │       ├── tone_gen_axi_wrap.v   Plain-Verilog BD wrapper
 │   │       └── dac_oddr.v            AD9767 interleaved DDR interface
-│   └── constrs_1/
+│   ├── constrs_1/
+│   │   └── new/
+│   │       └── redpitaya_125_14.xdc  Pin constraints (XC7Z010 CLG400C)
+│   └── sim_1/
 │       └── new/
-│           └── redpitaya_125_14.xdc  Pin constraints (XC7Z010 CLG400C)
+│           └── tb_tone_gen_axi.sv    RTL testbench (AXI writes + 4096-sample capture)
 ├── scripts/
 │   ├── create_bd.tcl             Rebuilds the full block design from scratch
 │   └── create_dds_ip.tcl         Creates and configures the dds_tone IP
@@ -164,7 +167,8 @@ mkid_readout/
 │   ├── tone_gen_axi.rdl          SystemRDL register description
 │   └── tone_gen_axi.h            Generated C header (peakrdl-cheader)
 └── software/
-    └── tone_control.py           Python control script (uses systemrdl at runtime)
+    ├── tone_control.py           Board control script (uses /dev/mem + systemrdl)
+    └── simulate.py               Numerical simulation + FFT spectrum verification
 ```
 
 ---
@@ -217,6 +221,54 @@ If `tone_gen_axi.rdl` changes, regenerate `tone_gen_axi.h`:
 ```bash
 peakrdl cheader registers/tone_gen_axi.rdl -o registers/tone_gen_axi.h
 ```
+
+---
+
+## Verification (without hardware)
+
+### Python numerical simulation
+
+Models the same fixed-point arithmetic as the RTL (32-bit phase accumulator,
+14-bit DDS output, 18-bit adder sum, top-14-bit truncation):
+
+```bash
+# Verify 3-tone comb at 10, 15, 20 MHz
+python3 software/simulate.py --freqs 10 15 20
+
+# Full 16-tone comb, save spectrum to tone_spectrum.png
+python3 software/simulate.py --freqs 5 8.67 12.34 16.01 19.68 23.35 \
+    27.02 30.69 34.36 38.03 41.70 45.37 49.04 52.71 56.38 60.05
+
+# After running the RTL testbench, compare against its output
+python3 software/simulate.py --freqs 10 15 20 \
+    --rtl tone_gen_output.txt \
+    --freqs-retuned 25 15 20 \
+    --rtl-retuned tone_gen_output_retuned.txt
+```
+
+Produces a `tone_spectrum.png` with the IQ FFT spectrum, and prints
+PASS/FAIL for each expected tone.
+
+### RTL testbench (Vivado)
+
+`tb_tone_gen_axi.sv` drives `tone_gen_axi` through AXI4-Lite and checks:
+
+1. Reset — outputs are zero
+2. 3-tone comb (10, 15, 20 MHz) — outputs non-zero after 12-cycle pipeline fill
+3. 4096-sample capture → `tone_gen_output.txt`
+4. Live retune of tone 0 from 10 → 25 MHz, 4096 more samples → `tone_gen_output_retuned.txt`
+5. `tone_en = 0` — outputs return to zero
+
+To run in Vivado TCL console:
+
+```tcl
+set_property top tb_tone_gen_axi [get_filesets sim_1]
+launch_simulation
+run all
+```
+
+The `.txt` output files can then be loaded into `simulate.py --rtl` for
+FFT comparison with the Python model.
 
 ---
 
