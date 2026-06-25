@@ -14,46 +14,53 @@ This project implements a heterodyne IQ readout system for up to 16 MKIDs simult
 |---|---|
 | FPGA board | RedPitaya STEMlab 125-14 |
 | SoC | Xilinx Zynq XC7Z010-1CLG400C |
-| ADC/DAC | 14-bit, 125 MSPS (2 channels each) |
+| DAC | Analog Devices AD9767 — 14-bit, 125 MSPS (2 channels, interleaved DDR) |
 | IQ Mixer | Marki Microwave MMIQ-0416LS (4–16 GHz RF/LO, DC–6 GHz IF) |
 
 ### Signal Chain
 
 ```
-                    ┌─────────────────────────────────┐
-                    │           FPGA (PL)             │
-                    │                                 │
-  PS (ARM) ──AXI──► │  tone_gen_axi                  │
-                    │   ├─ phase_inc[0..15] registers │
-                    │   └─ tone_generator             │
-                    │        └─ 16 × DDS cores        │
-                    │             ↓         ↓         │
-                    │           I(t)       Q(t)       │
-                    └──────────┬────────────┬─────────┘
-                               │ DAC out1   │ DAC out2
-                               ▼            ▼
+                    ┌──────────────────────────────────────┐
+                    │              FPGA (PL)               │
+                    │                                      │
+  PS (ARM) ──AXI──► │  tone_gen_axi                       │
+                    │   ├─ phase_inc[0..15] registers      │
+                    │   ├─ tone_en register                │
+                    │   └─ tone_generator                  │
+                    │        └─ 16 × DDS cores             │
+                    │             ↓ I(t)    ↓ Q(t)        │
+                    │          dac_oddr (ODDR interleaved) │
+                    └──────────┬───────────────────────────┘
+                               │ dac_dat_o[13:0]  (DDR, 250 MHz)
+                               │ dac_clk_o        (250 MHz, −45°)
+                               │ dac_wrt_o        (250 MHz,   0°)
+                               ▼
+                         ┌─────────────────────┐
+                         │   AD9767 dual DAC   │
+                         │  OUT1=I  OUT2=Q     │
+                         └──────┬──────────────┘
+                                │
                          ┌─────────────────────┐
                          │   IQ Mixer (TX)     │◄── LO (4–16 GHz)
                          │   MMIQ-0416LS       │
-                         └──────────┬──────────┘
-                                    │ RF (upconverted probe comb)
-                                    ▼
-                            [ MKID resonators ]
-                                    │ RF (amplitude/phase modified)
-                                    ▼
+                         └──────┬──────────────┘
+                                │ RF probe comb
+                                ▼
+                        [ MKID resonators ]
+                                │ RF (amplitude/phase modified)
+                                ▼
                          ┌─────────────────────┐
                          │   IQ Mixer (RX)     │◄── LO (same)
                          │   MMIQ-0416LS       │
                          └──────┬──────────────┘
-                                │ ADC in1        ADC in2
-                                ▼                ▼
+                                │
                     ┌───────────────────────────────────┐
                     │       FPGA (PL) — RX path         │
                     │   (demodulator — to be built)     │
                     └───────────────────────────────────┘
 ```
 
-The FPGA operates entirely at IF frequencies (DC to ~60 MHz, limited by the 125 MSPS ADC/DAC). The two external analog IQ mixers (MMIQ-0416LS) handle upconversion and downconversion between IF and RF. The LO is an external signal source in the 4–16 GHz range.
+The FPGA operates entirely at IF frequencies (DC to ~60 MHz). The external IQ mixers handle upconversion and downconversion between IF and RF.
 
 ---
 
@@ -68,18 +75,11 @@ I(t) = Σ cos(ω_k · t)
 Q(t) = Σ sin(ω_k · t)
 ```
 
-After upconversion by the TX IQ mixer, the RF signal becomes:
-
-```
-s(t) = I(t)·cos(ω_LO·t) + Q(t)·sin(ω_LO·t)
-     = Σ cos((ω_LO + ω_k)·t)
-```
-
-i.e., a comb of tones at `f_RF,k = f_LO + f_IF,k`.
+After upconversion by the TX IQ mixer, the RF output becomes a comb at `f_RF,k = f_LO + f_IF,k`.
 
 ### Frequency Tuning
 
-Each tone frequency is set by a 32-bit phase increment word written by the PS:
+Each tone frequency is set by a 32-bit phase increment word:
 
 ```
 phase_inc[k] = round( f_k / f_clk × 2^32 )
@@ -87,66 +87,57 @@ phase_inc[k] = round( f_k / f_clk × 2^32 )
 
 With `f_clk = 125 MHz`, the frequency resolution is `125e6 / 2^32 ≈ 29 mHz`.
 
-**Example:** tone at 10 MHz:
-```python
-phase_inc = round(10e6 / 125e6 * 2**32)  # = 343_597_384
-```
-
 ### Module Hierarchy
 
 ```
-tone_gen_axi          (top-level, AXI4-Lite slave)
-└── tone_generator    (multi-tone IQ generator)
-    └── dds_tone ×16  (Xilinx DDS Compiler v6.0 IP)
+mkid_bd_wrapper              (Vivado block design wrapper)
+└── mkid_bd
+    ├── ps7                  (Zynq PS7 — ARM cores, AXI master)
+    ├── rst_125M             (proc_sys_reset)
+    ├── axi_smc              (AXI SmartConnect)
+    ├── tone_gen_axi_0       (tone_gen_axi_wrap.v → tone_gen_axi.sv)
+    │   └── tone_generator   (16 × DDS + 4-stage adder tree)
+    ├── clk_dac              (Clocking Wizard: 250 MHz + 250 MHz@−45°)
+    └── dac_oddr_0           (dac_oddr.v — ODDR interface for AD9767)
 ```
 
-#### `dds_tone` — Xilinx DDS Compiler IP
+#### `dds_tone` — Xilinx DDS Compiler v6.0
 
-One instance per tone. Configured with:
-
-| Parameter | Value |
-|---|---|
-| Phase accumulator width | 32 bits |
-| Output width | 14 bits (signed) |
-| Output selection | Sine and Cosine |
-| Noise shaping | Phase Dithering |
-| Frequency input | `s_axis_config` AXI4-Stream |
-
-Phase Dithering adds small random perturbations to the LSBs of the phase accumulator, spreading quantization spurs into a low noise floor rather than discrete spectral lines.
-
-The output `M_AXIS_DATA_TDATA` packs both channels into 32 bits:
-- bits [13:0] — cosine (14-bit signed, right-justified)
-- bits [29:16] — sine (14-bit signed, right-justified)
+One instance per tone. Phase accumulator: 32 bits. Output: 14-bit signed sine and cosine. Phase dithering spreads quantisation spurs into broadband noise.
 
 #### `tone_generator`
 
-Instantiates 16 DDS cores in parallel. Extracts cosine and sine from each DDS output, sign-extends to 18 bits, and accumulates into I and Q sums. The top 14 bits of each 18-bit sum are registered to the output — this is equivalent to dividing by 16 (= N_TONES), preventing DAC clipping regardless of phase alignment between tones.
+Instantiates 16 DDS cores. Extracts sine/cosine, sign-extends to 18 bits, and sums them through a 4-stage registered binary adder tree (12-cycle total pipeline: 8 DDS + 4 adder stages). The top 14 bits of the 18-bit sum are output — this implicitly divides by 16, preventing DAC clipping.
 
-#### `tone_gen_axi`
+#### `dac_oddr`
 
-Wraps `tone_generator` with an AXI4-Lite slave register interface so the PS can set each tone's frequency at runtime.
+Drives the AD9767 in interleaved DDR mode: both I (channel A) and Q (channel B) share the same 14 FPGA pins, time-multiplexed via ODDR primitives. The Clocking Wizard generates:
+- 250 MHz (0°) → `dac_wrt_o` (write strobe)
+- 250 MHz (−45°) → `dac_clk_o` (DAC sample clock, phase-shifted for setup margin)
 
-**Register map (byte addresses):**
+### Register Map
 
-| Address | Register | Description |
+Defined in `registers/tone_gen_axi.rdl`. AXI base address: `0x43C00000`.
+
+| Offset | Register | Description |
 |---|---|---|
-| 0x00 | `phase_inc[0]` | Frequency tuning word, tone 0 |
-| 0x04 | `phase_inc[1]` | Frequency tuning word, tone 1 |
-| ... | ... | ... |
-| 0x3C | `phase_inc[15]` | Frequency tuning word, tone 15 |
+| `0x00` | `phase_inc[0]` | DDS tuning word, tone 0 |
+| `0x04` | `phase_inc[1]` | DDS tuning word, tone 1 |
+| … | … | … |
+| `0x3C` | `phase_inc[15]` | DDS tuning word, tone 15 |
+| `0x40` | `tone_en` | Bit k = 1 enables tone k (bits [15:0]) |
 
-The write path independently latches the AW (address) and W (data) channels, performing the register write only when both have been received — fully AXI4-Lite spec compliant. Byte write strobes are respected. Registers reset to 0 (output silence) on `aresetn`.
-
-### Resource Usage (Zynq 7010, post-synthesis)
+### Resource Usage (Zynq 7010, post-implementation)
 
 | Resource | Used | Available | % |
 |---|---|---|---|
-| LUT | ~2800 | 17600 | ~16% |
-| FF | 4424 | 35200 | ~13% |
-| BRAM18 | 16 | 120 | 13% |
+| Slice LUTs | 2680 | 17600 | 15% |
+| Slice Registers | 4792 | 35200 | 14% |
+| RAMB18 | 16 | 120 | 13% |
 | DSP48 | 0 | 80 | 0% |
+| OLOGIC (ODDR) | 18 | 100 | 18% |
 
-Each DDS core uses one BRAM18 for its sin/cos quarter-wave lookup table.
+Timing: WNS = +2.148 ns at 125 MHz. All constraints met.
 
 ---
 
@@ -154,33 +145,83 @@ Each DDS core uses one BRAM18 for its sin/cos quarter-wave lookup table.
 
 ```
 mkid_readout/
-├── mkid_readout.xpr                  Vivado 2020.1 project (Zynq xc7z010clg400-1)
+├── mkid_readout.xpr              Vivado 2020.1 project file
+├── mkid_readout.srcs/
+│   ├── sources_1/
+│   │   ├── ip/dds_tone/              Xilinx DDS Compiler v6.0 IP instance
+│   │   └── new/
+│   │       ├── tone_generator.sv     16-channel DDS bank + adder tree
+│   │       ├── tone_gen_axi.sv       AXI4-Lite register file
+│   │       ├── tone_gen_axi_wrap.v   Plain-Verilog BD wrapper
+│   │       └── dac_oddr.v            AD9767 interleaved DDR interface
+│   └── constrs_1/
+│       └── new/
+│           └── redpitaya_125_14.xdc  Pin constraints (XC7Z010 CLG400C)
 ├── scripts/
-│   └── create_dds_ip.tcl             Creates and configures the dds_tone IP
-└── mkid_readout.srcs/
-    └── sources_1/
-        ├── ip/
-        │   └── dds_tone/             Xilinx DDS Compiler v6.0 IP instance
-        └── new/
-            ├── tone_generator.sv     16-channel DDS bank + adder tree
-            └── tone_gen_axi.sv       AXI4-Lite register file + tone_generator wrapper
+│   ├── create_bd.tcl             Rebuilds the full block design from scratch
+│   └── create_dds_ip.tcl         Creates and configures the dds_tone IP
+├── registers/
+│   ├── tone_gen_axi.rdl          SystemRDL register description
+│   └── tone_gen_axi.h            Generated C header (peakrdl-cheader)
+└── software/
+    └── tone_control.py           Python control script (uses systemrdl at runtime)
 ```
+
+---
 
 ## Setup
 
+### Prerequisites
+
+- Vivado 2020.1
+- Python 3 with `systemrdl-compiler` (`pip install systemrdl-compiler`)
+
+### Building the bitstream
+
 1. Open `mkid_readout.xpr` in Vivado 2020.1.
-2. If the `dds_tone` IP is missing, run in the Vivado TCL console:
+
+2. If the block design is missing, rebuild it from the TCL console:
    ```tcl
-   source scripts/create_dds_ip.tcl
+   source [get_property DIRECTORY [current_project]]/scripts/create_bd.tcl
    ```
-3. In the IP Sources panel, right-click `dds_tone` → **Generate Output Products**.
-4. Set `tone_gen_axi` as top and run Synthesis.
+
+3. Run synthesis and implementation:
+   ```tcl
+   launch_runs synth_1 -jobs 8
+   wait_on_run synth_1
+   launch_runs impl_1 -to_step write_bitstream -jobs 8
+   wait_on_run impl_1
+   ```
+
+   The bitstream is written to `mkid_readout.runs/impl_1/mkid_bd_wrapper.bit`.
+
+### Programming the board
+
+```bash
+# Copy bitstream and software to the RedPitaya
+scp mkid_readout.runs/impl_1/mkid_bd_wrapper.bit root@<ip>:/tmp/
+scp -r registers software root@<ip>:/tmp/mkid_readout/
+
+# On the RedPitaya: load the bitstream
+cat /tmp/mkid_bd_wrapper.bit > /dev/xdevcfg
+
+# Configure tones (example: 16 tones from 10 to 25 MHz)
+cd /tmp/mkid_readout
+python3 software/tone_control.py --freqs 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+```
+
+### Updating the C header
+
+If `tone_gen_axi.rdl` changes, regenerate `tone_gen_axi.h`:
+
+```bash
+peakrdl cheader registers/tone_gen_axi.rdl -o registers/tone_gen_axi.h
+```
 
 ---
 
 ## To Do
 
 - [ ] RX demodulator: 16-channel NCO + mixer + accumulator to extract I/Q per tone
-- [ ] Block design: Zynq PS7 + AXI Interconnect + tone_gen_axi
-- [ ] XDC constraints: DAC/ADC pin assignments for RedPitaya STEMlab 125-14
-- [ ] PS software: Python/C to write phase increments and read back I/Q data
+- [ ] ADC path integration (block design + constraints)
+- [ ] Amplitude scaling per tone

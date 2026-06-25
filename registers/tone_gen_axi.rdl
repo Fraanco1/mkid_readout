@@ -1,0 +1,63 @@
+// Register map for the MKID tone generator AXI4-Lite slave.
+//
+// Workflow:
+//   1. Write phase_inc[k] for each tone you want to transmit
+//   2. Write tone_en to enable those tones
+//   Changing phase_inc while a tone is enabled causes a phase-continuous
+//   frequency hop (new frequency appears after 8 clock cycles of DDS latency).
+
+addrmap tone_gen_axi {
+    name = "MKID Tone Generator";
+    desc = "Multi-tone IQ generator for MKID heterodyne readout.
+            Drives up to 16 independent DDS cores whose outputs are summed
+            and sent to the DAC I/Q channels via external IQ mixer.";
+
+    default hw  = r;
+    default sw  = rw;
+    default reset = 0;
+
+    // ------------------------------------------------------------------
+    // Phase increment registers (one per tone)
+    // ------------------------------------------------------------------
+    reg phase_inc_r {
+        name = "Phase Increment";
+        desc = "DDS phase tuning word for one tone.
+
+                f_tone (Hz) = phase_inc * f_clk / 2^32
+
+                At f_clk = 125 MHz:
+                  resolution = 125e6 / 2^32 ≈ 29 mHz
+                  10 MHz  →  phase_inc = 343_597_384  (0x147AE148)
+                   5 MHz  →  phase_inc = 171_798_692  (0x0A3D70A4)
+                  15 MHz  →  phase_inc = 515_396_075  (0x1EB851EB)
+
+                Write to 0 to park the DDS at DC; use tone_en to silence it.";
+
+        field {} value[32] = 0;
+    };
+
+    // ------------------------------------------------------------------
+    // Tone enable register
+    // ------------------------------------------------------------------
+    reg tone_en_r {
+        name = "Tone Enable";
+        desc = "Per-tone output enable mask.
+
+                Bit k = 1  → tone k is included in the I/Q sum sent to the DAC.
+                Bit k = 0  → tone k is forced to zero before the adder (silent).
+
+                Best practice: set phase_inc first, then enable via this register.
+                This avoids a brief transient at the wrong frequency.
+
+                Resets to 0x0000 (all silent) on aresetn.";
+
+        field {} en[16]       = 0;  // [15:0]  bit k enables tone k
+        field {} reserved[16] = 0;  // [31:16] write-ignored, read-as-zero
+    };
+
+    // ------------------------------------------------------------------
+    // Address map
+    // ------------------------------------------------------------------
+    phase_inc_r phase_inc[16] @ 0x00 += 0x04;  // 0x00, 0x04, ..., 0x3C
+    tone_en_r   tone_en       @ 0x40;
+};
