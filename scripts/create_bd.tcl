@@ -131,11 +131,15 @@ connect_bd_intf_net \
     [get_bd_intf_pins axi_smc/M00_AXI] \
     [get_bd_intf_pins tone_gen_axi_0/S_AXI]
 
-# ---- demod_axi_wrap (module reference) ----------------------------------
-set demod_wrap_file [file normalize \
-    "[get_property DIRECTORY [current_project]]/mkid_readout.srcs/sources_1/new/demod_axi_wrap.v"]
-if {[llength [get_files -quiet $demod_wrap_file]] == 0} {
-    add_files -norecurse $demod_wrap_file
+# ---- demod_axi_wrap and its SystemVerilog dependencies ------------------
+# demod_axi.sv and demod_core.sv must be explicitly registered in the
+# project fileset; they are not pulled in automatically from disk.
+set proj_src "[get_property DIRECTORY [current_project]]/mkid_readout.srcs/sources_1/new"
+foreach sv_file {demod_core.sv demod_axi.sv demod_axi_wrap.v} {
+    set f [file normalize "$proj_src/$sv_file"]
+    if {[llength [get_files -quiet $f]] == 0} {
+        add_files -norecurse $f
+    }
 }
 update_compile_order -fileset sources_1
 
