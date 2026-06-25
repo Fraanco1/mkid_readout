@@ -149,13 +149,37 @@ module demod_core #(
     end
 
     // ----- Accumulate over acc_len samples and latch results ---------------
+    // The comparison (acc_cnt == acc_len-1) and the 48-bit accumulator update
+    // together form a 21-level carry chain that misses 125 MHz timing by ~0.2 ns.
+    // Fix: register acc_done one cycle early, splitting the path in two:
+    //   Stage A: compare → acc_done FF      (~5 CARRY4, comfortably fits 8 ns)
+    //   Stage B: acc_done → latch/restart   (~12 CARRY4, comfortably fits 8 ns)
+    // This adds 1 sample of boundary latency per window; negligible for acc_len ≥ 1000.
+
     logic [19:0]              acc_cnt;
+    logic                     acc_done;  // registered: high for 1 cycle after window ends
     logic signed [ACC_W-1:0] i_acc [N_TONES];
     logic signed [ACC_W-1:0] q_acc [N_TONES];
 
+    // Stage A: counter + pre-registered done pulse
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            acc_cnt      <= '0;
+            acc_cnt  <= '0;
+            acc_done <= 1'b0;
+        end else begin
+            if (acc_cnt == acc_len - 1) begin
+                acc_cnt  <= '0;
+                acc_done <= 1'b1;
+            end else begin
+                acc_cnt  <= acc_cnt + 1'b1;
+                acc_done <= 1'b0;
+            end
+        end
+    end
+
+    // Stage B: accumulate / latch results (acc_done is a registered signal here)
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             result_valid <= 1'b0;
             for (int k = 0; k < N_TONES; k++) begin
                 i_acc[k]    <= '0;
@@ -164,27 +188,16 @@ module demod_core #(
                 q_result[k] <= '0;
             end
         end else begin
-            result_valid <= 1'b0;
-
-            if (acc_cnt == acc_len - 1) begin
-                acc_cnt      <= '0;
-                result_valid <= 1'b1;
-                for (int k = 0; k < N_TONES; k++) begin
+            result_valid <= acc_done;
+            for (int k = 0; k < N_TONES; k++) begin
+                if (acc_done) begin
                     // Latch upper OUT_W bits (divides by 2^(ACC_W-OUT_W) = 2^16)
                     i_result[k] <= i_acc[k][ACC_W-1 -: OUT_W];
                     q_result[k] <= q_acc[k][ACC_W-1 -: OUT_W];
-                    // Restart accumulator with the current sample
-                    if (tone_en[k]) begin
-                        i_acc[k] <= ACC_W'(i_mix[k]);
-                        q_acc[k] <= ACC_W'(q_mix[k]);
-                    end else begin
-                        i_acc[k] <= '0;
-                        q_acc[k] <= '0;
-                    end
-                end
-            end else begin
-                acc_cnt <= acc_cnt + 1'b1;
-                for (int k = 0; k < N_TONES; k++) begin
+                    // Restart accumulator with the first sample of the new window
+                    i_acc[k] <= tone_en[k] ? ACC_W'(i_mix[k]) : '0;
+                    q_acc[k] <= tone_en[k] ? ACC_W'(q_mix[k]) : '0;
+                end else begin
                     if (tone_en[k]) begin
                         i_acc[k] <= i_acc[k] + ACC_W'(i_mix[k]);
                         q_acc[k] <= q_acc[k] + ACC_W'(q_mix[k]);
