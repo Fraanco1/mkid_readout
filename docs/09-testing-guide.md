@@ -21,7 +21,7 @@ MKID array:
 
 ```
 RedPitaya OUT1 (I) ──► IQ mixer I-port ──► RF ──► MKID array
-RedPitaya OUT2 (Q) ──► IQ mixer Q-port         ◄── reflected RF
+RedPitaya OUT2 (Q) ──► IQ mixer Q-port         ◄── transmitted RF
 RedPitaya IN1  (I) ◄── IQ mixer I-port ◄──────────────────────
 RedPitaya IN2  (Q) ◄── IQ mixer Q-port
 ```
