@@ -85,7 +85,7 @@ From these:
 ```
 
 This is exactly what we want: the slowly-varying amplitude and phase of the
-tone reflected from each MKID resonator.
+tone transmitted from each MKID resonator.
 
 ### Two-input IQ demodulation (complex DDC)
 
@@ -95,7 +95,7 @@ the hardware IQ mixer (MMIQ-0416LS):
 - **IN1 → `adc_i`**: I component of the down-converted IF signal
 - **IN2 → `adc_q`**: Q component of the down-converted IF signal
 
-The mixer produces a complex baseband signal: the RF signal reflected from the MKID
+The mixer produces a complex baseband signal: the RF signal transmitted from the MKID
 array is mixed down by the LO, and the I and Q ports of the mixer carry the real and
 imaginary parts respectively.  The demodulator then mixes these down a second time
 (from IF to DC) using the digital NCO:
