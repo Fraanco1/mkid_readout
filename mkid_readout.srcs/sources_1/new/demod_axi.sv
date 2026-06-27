@@ -55,7 +55,17 @@ module demod_axi #(
 
     // ADC inputs (two's complement, from adc_intf)
     input  logic signed [ADC_W-1:0] adc_i,
-    input  logic signed [ADC_W-1:0] adc_q
+    input  logic signed [ADC_W-1:0] adc_q,
+
+    // AXI Stream master — one 128-byte packet per accumulation window.
+    // Packet layout (32 flits × 32 bits):
+    //   flits  0..15 : I_result[0..15]   (signed int32)
+    //   flits 16..31 : Q_result[0..15]   (signed int32, TLAST on flit 31)
+    output logic        m_axis_tvalid,
+    input  logic        m_axis_tready,
+    output logic [31:0] m_axis_tdata,
+    output logic [3:0]  m_axis_tkeep,   // always 4'hF — all bytes valid in every flit
+    output logic        m_axis_tlast
 );
 
     // ----- Control registers --------------------------------------------
@@ -176,6 +186,56 @@ module demod_axi #(
             end
         end
     end
+
+    // ----- AXI Stream serializer ----------------------------------------
+    // Converts the parallel result_valid + i_result[] + q_result[] interface
+    // into a 32-flit AXI Stream packet for the AXI DMA.
+    //
+    // Counter layout: tx_cnt[4]=0 → I channel, tx_cnt[4]=1 → Q channel.
+    //                 tx_cnt[3:0] = tone index (0..15).
+    //
+    // Safety: result_valid fires every acc_len ≥ 1000 cycles; sending 32 flits
+    // at 125 MHz takes at most 32 cycles (assuming DMA accepts promptly via its
+    // internal FIFO).  If the DMA stalls longer than acc_len cycles the next
+    // packet is lost — visible as a gap in the output stream.
+
+    logic [4:0] tx_cnt;
+    logic [4:0] tx_next;
+    logic       tx_busy;
+
+    assign tx_next = tx_cnt + 1'b1;
+
+    always_ff @(posedge s_axi_aclk or negedge s_axi_aresetn) begin
+        if (!s_axi_aresetn) begin
+            tx_busy       <= 1'b0;
+            tx_cnt        <= '0;
+            m_axis_tvalid <= 1'b0;
+            m_axis_tdata  <= '0;
+            m_axis_tlast  <= 1'b0;
+        end else if (!tx_busy) begin
+            if (result_valid) begin
+                tx_busy       <= 1'b1;
+                tx_cnt        <= '0;
+                m_axis_tvalid <= 1'b1;
+                m_axis_tdata  <= 32'(i_result[0]);
+                m_axis_tlast  <= 1'b0;
+            end
+        end else if (m_axis_tready) begin
+            if (tx_cnt == 5'd31) begin
+                // Last flit accepted — end of packet
+                tx_busy       <= 1'b0;
+                m_axis_tvalid <= 1'b0;
+                m_axis_tlast  <= 1'b0;
+            end else begin
+                tx_cnt       <= tx_next;
+                m_axis_tdata <= tx_next[4] ? 32'(q_result[tx_next[3:0]])
+                                           : 32'(i_result[tx_next[3:0]]);
+                m_axis_tlast <= (tx_next == 5'd31);
+            end
+        end
+    end
+
+    assign m_axis_tkeep = 4'hF;
 
     // ----- Demodulator core ---------------------------------------------
     demod_core #(

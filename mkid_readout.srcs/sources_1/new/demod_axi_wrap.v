@@ -6,7 +6,11 @@ module demod_axi_wrap #(
     parameter N_TONES = 16,
     parameter ADC_W   = 14
 ) (
+    (* X_INTERFACE_INFO      = "xilinx.com:signal:clock:1.0 s_axi_aclk CLK" *)
+    (* X_INTERFACE_PARAMETER = "XIL_INTERFACENAME s_axi_aclk, ASSOCIATED_BUSIF s_axi:m_axis, ASSOCIATED_RESET s_axi_aresetn" *)
     input         s_axi_aclk,
+    (* X_INTERFACE_INFO      = "xilinx.com:signal:reset:1.0 s_axi_aresetn RST" *)
+    (* X_INTERFACE_PARAMETER = "XIL_INTERFACENAME s_axi_aresetn, POLARITY ACTIVE_LOW" *)
     input         s_axi_aresetn,
 
     // 12-bit AXI4-Lite address; internal decode uses [9:2] (word address)
@@ -36,7 +40,14 @@ module demod_axi_wrap #(
 
     // ADC inputs (two's complement, 14-bit — sign interpretation in demod_axi.sv)
     input  [ADC_W-1:0] adc_i,
-    input  [ADC_W-1:0] adc_q
+    input  [ADC_W-1:0] adc_q,
+
+    // AXI Stream master — 128-byte packets to AXI DMA (one per acc_len window)
+    output        m_axis_tvalid,
+    input         m_axis_tready,
+    output [31:0] m_axis_tdata,
+    output [3:0]  m_axis_tkeep,
+    output        m_axis_tlast
 );
 
     demod_axi #(
@@ -65,7 +76,12 @@ module demod_axi_wrap #(
         .s_axi_rvalid  (s_axi_rvalid),
         .s_axi_rready  (s_axi_rready),
         .adc_i         (adc_i),
-        .adc_q         (adc_q)
+        .adc_q         (adc_q),
+        .m_axis_tvalid (m_axis_tvalid),
+        .m_axis_tready (m_axis_tready),
+        .m_axis_tdata  (m_axis_tdata),
+        .m_axis_tkeep  (m_axis_tkeep),
+        .m_axis_tlast  (m_axis_tlast)
     );
 
 endmodule

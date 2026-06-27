@@ -19,6 +19,12 @@
 set bd_name "mkid_bd"
 
 # Remove existing block design if present (Vivado 2020.1 has no remove_bd_design)
+# get_bd_designs only sees BDs loaded in memory; open the file first if needed.
+if {[llength [get_bd_designs -quiet $bd_name]] == 0} {
+    set _existing [get_files -quiet "${bd_name}.bd"]
+    if {$_existing ne ""} { catch {open_bd_design $_existing} }
+}
+
 if {[llength [get_bd_designs -quiet $bd_name]] > 0} {
     puts "Removing existing block design '$bd_name'..."
     catch {close_bd_design $bd_name}
@@ -47,6 +53,11 @@ if {[llength [get_bd_designs -quiet $bd_name]] > 0} {
 create_bd_design $bd_name
 current_bd_design $bd_name
 
+# Module references require automatic compile order; switch if the project
+# was left in manual mode (source_mgmt_mode = None).
+set_property source_mgmt_mode All [current_project]
+update_compile_order -fileset sources_1
+
 # ---- Zynq PS7 -----------------------------------------------------------
 create_bd_cell -type ip \
     -vlnv xilinx.com:ip:processing_system7:5.5 \
@@ -57,6 +68,9 @@ set_property -dict [list \
     CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {125} \
     CONFIG.PCW_EN_CLK0_PORT             {1}   \
     CONFIG.PCW_EN_RST0_PORT             {1}   \
+    CONFIG.PCW_USE_S_AXI_HP0            {1}   \
+    CONFIG.PCW_USE_FABRIC_INTERRUPT     {1}   \
+    CONFIG.PCW_IRQ_F2P_INTR             {1}   \
 ] [get_bd_cells ps7]
 
 # Creates DDR and FIXED_IO external ports required by PS7
@@ -73,6 +87,11 @@ apply_bd_automation \
 connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
     [get_bd_pins ps7/M_AXI_GP0_ACLK]
+
+# HP0 slave clock — DMA writes DDR through this port
+connect_bd_net \
+    [get_bd_pins ps7/FCLK_CLK0] \
+    [get_bd_pins ps7/S_AXI_HP0_ACLK]
 
 # ---- Processor System Reset ---------------------------------------------
 create_bd_cell -type ip \
@@ -93,7 +112,7 @@ create_bd_cell -type ip \
     axi_smc
 
 set_property CONFIG.NUM_SI {1} [get_bd_cells axi_smc]
-set_property CONFIG.NUM_MI {2} [get_bd_cells axi_smc]
+set_property CONFIG.NUM_MI {3} [get_bd_cells axi_smc]
 
 connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
@@ -260,42 +279,124 @@ connect_bd_net [get_bd_pins dac_oddr_0/dac_wrt_o] [get_bd_ports dac_wrt_o]
 connect_bd_net [get_bd_pins dac_oddr_0/dac_sel_o] [get_bd_ports dac_sel_o]
 connect_bd_net [get_bd_pins dac_oddr_0/dac_rst_o] [get_bd_ports dac_rst_o]
 
-# ---- AXI address assignment ---------------------------------------------
-# Assign AXI addresses:
-#   tone_gen_axi_0 → 0x43C00000 (256 B)
-#   demod_axi_0    → 0x43C10000 (4 KB)
+# ---- AXI DMA (S2MM only — stream-to-memory, no scatter-gather) ----------
 #
-# assign_bd_address auto-places the two IPs; the order is non-deterministic
-# and direct assignment would cause a conflict if they land at the same address.
-# Use a 3-step move via a temporary address to avoid the overlap error.
+# Data path: demod_axi_0 AXIS → axi_dma_0 → hp0_smc → ps7 HP0 → DDR
+# Control:   ps7 GP0 → axi_smc M02 → axi_dma_0 S_AXI_LITE
+# Interrupt: axi_dma_0 s2mm_introut → ps7 IRQ_F2P
+#
+# Packet size: 32 flits × 32 bits = 128 bytes (I[0..15] then Q[0..15]).
+# Burst size 16 × 8-byte HP0 beats = 128 bytes → one burst per packet.
+create_bd_cell -type ip \
+    -vlnv xilinx.com:ip:axi_dma:7.1 \
+    axi_dma_0
+
+set_property -dict [list \
+    CONFIG.c_include_mm2s       {0}  \
+    CONFIG.c_include_s2mm       {1}  \
+    CONFIG.c_include_sg         {0}  \
+    CONFIG.c_s2mm_burst_size    {16} \
+] [get_bd_cells axi_dma_0]
+
+# Clocks — single clock domain (125 MHz)
+connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/s_axi_lite_aclk]
+connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/m_axi_s2mm_aclk]
+
+# s_axis_s2mm_aclk exists only in some IP versions; connect conditionally
+set s2mm_axis_clk [get_bd_pins -quiet axi_dma_0/s_axis_s2mm_aclk]
+if {$s2mm_axis_clk ne ""} {
+    connect_bd_net [get_bd_pins ps7/FCLK_CLK0] $s2mm_axis_clk
+}
+
+# Reset (active-low)
+connect_bd_net \
+    [get_bd_pins rst_125M/peripheral_aresetn] \
+    [get_bd_pins axi_dma_0/axi_resetn]
+
+# Control registers: PS GP0 → SmartConnect M02 → DMA S_AXI_LITE
+connect_bd_intf_net \
+    [get_bd_intf_pins axi_smc/M02_AXI] \
+    [get_bd_intf_pins axi_dma_0/S_AXI_LITE]
+
+# Memory write path: DMA M_AXI_S2MM → hp0_smc → ps7 HP0
+# SmartConnect handles AXI4 (DMA) → AXI3 (HP0) protocol conversion.
+create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 hp0_smc
+set_property CONFIG.NUM_SI {1} [get_bd_cells hp0_smc]
+set_property CONFIG.NUM_MI {1} [get_bd_cells hp0_smc]
+
+connect_bd_net \
+    [get_bd_pins ps7/FCLK_CLK0] \
+    [get_bd_pins hp0_smc/aclk]
+connect_bd_net \
+    [get_bd_pins rst_125M/peripheral_aresetn] \
+    [get_bd_pins hp0_smc/aresetn]
+connect_bd_intf_net \
+    [get_bd_intf_pins axi_dma_0/M_AXI_S2MM] \
+    [get_bd_intf_pins hp0_smc/S00_AXI]
+connect_bd_intf_net \
+    [get_bd_intf_pins hp0_smc/M00_AXI] \
+    [get_bd_intf_pins ps7/S_AXI_HP0]
+
+# AXI Stream: demod_axi_0 → DMA input
+# Vivado infers an AXI Stream interface bundle (M_AXIS) from the m_axis_t*
+# port names on the module reference — use connect_bd_intf_net, not pin-by-pin.
+# m_axis_tkeep is hardwired to 4'hF inside demod_axi.sv.
+connect_bd_intf_net \
+    [get_bd_intf_pins demod_axi_0/m_axis] \
+    [get_bd_intf_pins axi_dma_0/S_AXIS_S2MM]
+# FREQ_HZ propagation is handled by X_INTERFACE_PARAMETER in demod_axi_wrap.v:
+# s_axi_aclk is declared with ASSOCIATED_BUSIF "s_axi:m_axis", so Vivado's
+# clock propagation assigns 125 MHz to m_axis during validate_bd_design.
+
+# Interrupt: S2MM completion → PS fabric interrupt 0
+connect_bd_net \
+    [get_bd_pins axi_dma_0/s2mm_introut] \
+    [get_bd_pins ps7/IRQ_F2P]
+
+# ---- AXI address assignment ---------------------------------------------
+# Slave addresses (PS GP0 view):
+#   tone_gen_axi_0 → 0x43C00000  (256 B)
+#   demod_axi_0    → 0x43C10000  (4 KB)
+#   axi_dma_0      → 0x43C20000  (4 KB)
+#
+# Strategy: park all three at non-overlapping temp addresses first, then
+# place each at its final address.  This avoids conflicts regardless of the
+# order assign_bd_address chooses.
 assign_bd_address
 
-set seg_tone [lindex [get_bd_addr_segs \
+set seg_tone  [lindex [get_bd_addr_segs \
     -of_objects [get_bd_addr_spaces ps7/Data] \
     -filter {NAME =~ "*tone_gen_axi*"}] 0]
 set seg_demod [lindex [get_bd_addr_segs \
     -of_objects [get_bd_addr_spaces ps7/Data] \
     -filter {NAME =~ "*demod_axi*"}] 0]
+set seg_dma   [lindex [get_bd_addr_segs \
+    -of_objects [get_bd_addr_spaces ps7/Data] \
+    -filter {NAME =~ "*axi_dma*"}] 0]
 
-if {$seg_tone ne "" && $seg_demod ne ""} {
-    # Step 1: Move demod to a temporary free address (vacates its current slot)
+# Step 1: Park all at temp addresses (0x43C3/4/5_0000 — well above final range)
+if {$seg_tone  ne ""} { set_property range 4096 $seg_tone;  set_property offset 0x43C30000 $seg_tone  }
+if {$seg_demod ne ""} { set_property range 4096 $seg_demod; set_property offset 0x43C40000 $seg_demod }
+if {$seg_dma   ne ""} { set_property range 4096 $seg_dma;   set_property offset 0x43C50000 $seg_dma   }
+
+# Step 2: Place each at its final address (no overlaps possible now)
+if {$seg_tone  ne ""} {
+    set_property range  256        $seg_tone
+    set_property offset 0x43C00000 $seg_tone
+    puts "Assigned tone_gen_axi_0 → 0x43C00000  (256 B)"
+} else { puts "WARNING: tone_gen_axi_0 address segment not found." }
+
+if {$seg_demod ne ""} {
     set_property range  4096       $seg_demod
-    set_property offset 0x43C20000 $seg_demod
-    # Step 2: Place tone_gen at its final address (now definitely free)
-    set_property range  256        $seg_tone
-    set_property offset 0x43C00000 $seg_tone
-    # Step 3: Place demod at its final address (tone has left 0x43C10000)
     set_property offset 0x43C10000 $seg_demod
-    puts "Assigned tone_gen_axi_0 to 0x43C00000, range 256 B"
-    puts "Assigned demod_axi_0    to 0x43C10000, range 4 KB"
-} elseif {$seg_tone ne ""} {
-    set_property range  256        $seg_tone
-    set_property offset 0x43C00000 $seg_tone
-    puts "Assigned tone_gen_axi_0 to 0x43C00000, range 256 B"
-    puts "WARNING: demod_axi_0 segment not found — assign manually."
-} else {
-    puts "WARNING: Address segments not found. Assign manually in the Address Editor."
-}
+    puts "Assigned demod_axi_0    → 0x43C10000  (4 KB)"
+} else { puts "WARNING: demod_axi_0 address segment not found." }
+
+if {$seg_dma   ne ""} {
+    set_property range  4096       $seg_dma
+    set_property offset 0x43C20000 $seg_dma
+    puts "Assigned axi_dma_0      → 0x43C20000  (4 KB)"
+} else { puts "WARNING: axi_dma_0 address segment not found." }
 
 # ---- Validate and save --------------------------------------------------
 validate_bd_design
@@ -328,9 +429,13 @@ if {[llength $wrapper] > 0} {
 puts ""
 puts "Done. Block design summary:"
 puts "  PS7 FCLK0               = 125 MHz"
-puts "  tone_gen_axi base addr  = 0x43C00000  (256 B)"
-puts "  demod_axi    base addr  = 0x43C10000  (4 KB)"
+puts "  tone_gen_axi base addr  = 0x43C00000  (256 B)   — TX NCO control"
+puts "  demod_axi    base addr  = 0x43C10000  (4 KB)    — RX DDC control + I/Q regs"
+puts "  axi_dma_0    base addr  = 0x43C20000  (4 KB)    — DMA control (S2MM)"
 puts "  AXI GP0 data width      = 32 bit"
+puts "  AXI HP0                 = DMA write path to DDR (AXI4→AXI3 via hp0_smc)"
+puts "  IRQ_F2P\[0\]              = s2mm_introut (DMA transfer complete)"
+puts "  DMA packet              = 128 bytes: I\[0..15\] + Q\[0..15\], one per acc_len window"
 puts "  MMCM (clk_dac)          : 250 MHz + 250 MHz@-45 deg"
 puts "  DAC ports (interleaved) : dac_dat_o\[13:0\], dac_clk_o, dac_wrt_o, dac_sel_o, dac_rst_o"
 puts "  ADC ports               : adc_clk_p/n, adc_dat_a\[13:0\], adc_dat_b\[13:0\]"
