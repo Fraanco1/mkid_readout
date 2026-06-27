@@ -14,21 +14,35 @@ simplest hardware test to full end-to-end operation.
 - Ethernet cable (or WiFi) to your workstation
 - Optionally: oscilloscope or spectrum analyzer to verify analog signals
 
-### Loopback connection
+### Normal operation connection (IQ mixer)
 
-For all software tests, connect a short SMA cable between:
-- **OUT1** (TX output, left SMA port) → **IN1** (RX input, right SMA port)
+In normal operation, the MMIQ-0416LS IQ mixer sits between the RedPitaya and the
+MKID array:
+
+```
+RedPitaya OUT1 (I) ──► IQ mixer I-port ──► RF ──► MKID array
+RedPitaya OUT2 (Q) ──► IQ mixer Q-port         ◄── reflected RF
+RedPitaya IN1  (I) ◄── IQ mixer I-port ◄──────────────────────
+RedPitaya IN2  (Q) ◄── IQ mixer Q-port
+```
+
+### Loopback connection (for bench testing without the mixer)
+
+For software tests without the IQ mixer, connect two SMA cables:
+- **OUT1 → IN1** (I channel loopback)
+- **OUT2 → IN2** (Q channel loopback)
 
 ```
 RedPitaya front panel:
   ┌──────────────────────────────┐
   │  [OUT1] ──cable── [IN1]      │
-  │  [OUT2]           [IN2]      │
+  │  [OUT2] ──cable── [IN2]      │
   └──────────────────────────────┘
 ```
 
-This loopback lets the demodulator receive its own transmitted tones — the simplest
-possible test of the full TX→RX chain.
+With both cables connected, `adc_i` receives the cosine sum (from OUT1) and `adc_q`
+receives the sine sum (from OUT2), exactly as the IQ mixer would provide in real
+operation.  This is the most faithful bench test of the full signal chain.
 
 ---
 

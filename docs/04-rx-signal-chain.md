@@ -30,12 +30,13 @@ cycle — one for IN1 (`adc_dat_a`) and one for IN2 (`adc_dat_b`).
 
 The `adc_intf` module:
 - Captures the raw ADC bus data synchronously with the FPGA clock
-- Outputs the samples as `adc_i` (IN1) and `adc_q` (IN2)
+- Outputs the samples as `adc_i` (IN1, I component from IQ mixer) and `adc_q` (IN2, Q component from IQ mixer)
 - Also generates the ADC reference clock output and CDCS (clock duty cycle stabilizer)
   control signals
 
-In our current implementation, only IN1 is used as the primary RX channel.
-IN2 is available for differential measurement or future IQ mixer connections.
+Both channels are active: IN1 receives the I output of the MMIQ-0416LS mixer and IN2
+receives the Q output.  Together they carry the complex envelope of the received RF signal
+after analog down-conversion to IF.
 
 ### ADC input ports (from RedPitaya hardware)
 
@@ -88,24 +89,25 @@ tone reflected from each MKID resonator.
 
 ### Two-input IQ demodulation (complex DDC)
 
-Our demodulator actually accepts two ADC channels (`adc_i` and `adc_q`) to support
-a future hardware IQ mixer configuration.  With a hardware IQ mixer, IN1 carries
-the I component and IN2 carries the Q component of the received signal.
+The demodulator uses both ADC channels simultaneously as the I and Q outputs of
+the hardware IQ mixer (MMIQ-0416LS):
 
-The mixing formulas become:
+- **IN1 → `adc_i`**: I component of the down-converted IF signal
+- **IN2 → `adc_q`**: Q component of the down-converted IF signal
+
+The mixer produces a complex baseband signal: the RF signal reflected from the MKID
+array is mixed down by the LO, and the I and Q ports of the mixer carry the real and
+imaginary parts respectively.  The demodulator then mixes these down a second time
+(from IF to DC) using the digital NCO:
 
 ```
 I_bb = adc_i · cos(ω·n) + adc_q · sin(ω·n)
 Q_bb = adc_q · cos(ω·n) − adc_i · sin(ω·n)
 ```
 
-With a single-channel connection (only IN1 used, `adc_q = 0`):
-```
-I_bb ≈ adc_i · cos(ω·n)
-Q_bb ≈ −adc_i · sin(ω·n)
-```
-
-This still correctly extracts the amplitude and phase of the IN1 signal.
+This two-stage down-conversion (analog IQ mixer + digital NCO) is what allows the
+system to probe MKID resonators in the GHz range with a single LO, while the FPGA
+handles fine frequency discrimination across the 0–62.5 MHz IF band.
 
 ---
 

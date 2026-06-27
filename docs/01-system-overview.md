@@ -148,8 +148,9 @@ distinct subsystems on the same die:
 4. The DAC converts the digital signal to an analog voltage on OUT1
 
 **RX path**:
-1. The analog signal enters through IN1, converted to 14-bit digital by the ADC at 125 MSPS
-2. For each of 16 tones, the demodulator multiplies the ADC samples by a local NCO at the same frequency, then accumulates `acc_len` samples
+1. The IQ mixer (MMIQ-0416LS) down-converts the RF signal to IF: IN1 carries the I component, IN2 carries the Q component
+2. Both ADC channels digitize their respective IF signals at 125 MSPS (14-bit)
+3. For each of 16 tones, the demodulator combines adc_i and adc_q with a local NCO and accumulates `acc_len` samples
 3. Every `acc_len` samples (default: 1000 = 8 µs), the demodulator produces one I+jQ pair per channel
 4. The AXI Stream serializer packs all 32 values (16 I + 16 Q) into a 128-byte packet
 5. The AXI DMA engine writes the packet directly to DDR memory
