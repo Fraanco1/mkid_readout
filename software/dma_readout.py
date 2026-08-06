@@ -2,19 +2,28 @@
 MKID readout — AXI DMA streaming readout.
 
 Captures I/Q packets from the AXI DMA S2MM channel into a page-locked DDR
-buffer allocated in user space.  Each packet is 128 bytes:
+buffer allocated in user space, using the PS7 ACP port for the write path.
+Each packet is 128 bytes:
   words  0..15 : I_result[0..15]  (int32, signed)
   words 16..31 : Q_result[0..15]  (int32, signed)
 
-The DMA is programmed to receive N packets in one burst (LENGTH = N * 128).
-TLAST from demod_axi fires once per acc_len window; the DMA counts TLAST
-pulses and stops after it has received exactly N packets.
+Safe initialization sequence (must be followed to avoid AXI bus lockup):
+  1. rx.stream_enable(False) — ensure TVALID=0 (stream gate closed)
+  2. dma.arm(n)              — reset DMA, write RS=1 + DA + LENGTH
+  3. rx.stream_enable(True)  — open stream gate; data flows into armed DMA
+  4. data = dma.wait()       — poll DMASR.Idle until transfer complete
 
-Requires root access (/dev/mem, /proc/self/pagemap).
+IOC_IrqEn is always 0.  The s2mm_introut line is not connected to IRQ_F2P in
+the block design.  Using IOC_IrqEn=1 with a level-triggered IRQ_F2P and no
+Linux handler causes an interrupt storm that locks the CPU.  Poll DMASR.Idle
+(bit 1) instead.
+
+The stream gate (demod_axi.stream_en register) is the key safety mechanism:
+it holds TVALID=0 while the DMA is being reset and programmed.
 
 DMA register map (base 0x43C20000, byte offsets):
   0x30  S2MM_DMACR   control   (bit 0 = RS, bit 2 = reset, bit 12 = IOC_IrqEn)
-  0x34  S2MM_DMASR   status    (bit 0 = Halted, bit 12 = IOC_Irq)
+  0x34  S2MM_DMASR   status    (bit 0 = Halted, bit 1 = Idle, bit 12 = IOC_Irq)
   0x48  S2MM_DA      destination address low 32 bits
   0x4C  S2MM_DA_MSB  destination address high 32 bits (= 0 on Zynq)
   0x58  S2MM_LENGTH  transfer length in bytes — writing this arms the DMA
@@ -50,6 +59,7 @@ _IOC_IrqEn  = 1 << 12
 
 # DMASR bit masks
 _Halted  = 1 << 0
+_Idle    = 1 << 1
 _IOC_Irq = 1 << 12
 
 
@@ -64,18 +74,21 @@ class DMAReadout:
     base : int
         Physical base address of the AXI DMA peripheral.
 
-    Usage
-    -----
-    with DMAReadout(n_packets=1000) as dma:
-        data = dma.capture(500)
-        # data.shape = (500, 2, 16)
-        # data[:, 0, :] = I per channel per window
-        # data[:, 1, :] = Q per channel per window
+    Safe usage (required order to prevent AXI bus lockup):
+    -------------------------------------------------------
+    with DMAReadout(n_packets=1000) as dma, Demodulator() as rx:
+        rx.stream_enable(False)      # keep TVALID=0 during all DMA config
+        # ... configure rx (set_freqs, set_acc_len, enable) ...
+        dma.arm(500)                 # reset + RS=1 (IOC_IrqEn=0) + DA + LENGTH
+        rx.stream_enable(True)       # last write: open gate, data flows
+        data = dma.wait(timeout_s=5) # poll DMASR.Idle until done
+        rx.stream_enable(False)      # close gate between captures
     """
 
     def __init__(self, n_packets: int = 1000, base: int = DMA_BASE):
         self._base      = base
         self._n_packets = n_packets
+        self._n_active  = 0
         self._buf_bytes = n_packets * PACKET_BYTES
         # Round buffer up to whole pages
         self._alloc_bytes = (self._buf_bytes + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1)
@@ -96,11 +109,12 @@ class DMAReadout:
         self._buf_virt = self._mmap_locked(self._alloc_bytes)
         self._buf_phys = self._virt_to_phys(self._buf_virt)
 
-        # Reset and start DMA engine
-        self._reset()
-
     def close(self):
-        self._write(_DMACR, 0)   # halt
+        # Halt the DMA if it was running
+        try:
+            self._write(_DMACR, 0)
+        except Exception:
+            pass
         self._regs.close()
         os.close(self._fd)
         self._libc.munmap(ctypes.c_void_p(self._buf_virt), self._alloc_bytes)
@@ -160,38 +174,15 @@ class DMAReadout:
     # ------------------------------------------------------------------
     # DMA engine control
 
-    def _reset(self):
-        """Soft-reset the S2MM channel, then set RS=1."""
-        self._write(_DMACR, _RESET)
-        deadline = time.monotonic() + 1.0
-        while self._read(_DMACR) & _RESET:
-            if time.monotonic() > deadline:
-                raise TimeoutError("DMA soft reset did not complete")
-            time.sleep(0.001)
-        self._write(_DMACR, _RS | _IOC_IrqEn)
-
-    # ------------------------------------------------------------------
-    # Capture
-
-    def capture(self, n_packets: int = None, timeout_s: float = 30.0) -> np.ndarray:
+    def arm(self, n_packets: int = None):
         """
-        DMA-transfer n_packets I/Q packets from the demodulator to DDR.
+        Reset the DMA and arm a transfer for n_packets packets.
 
-        The DMA accepts stream packets until it has received n_packets × 128
-        bytes (one TLAST per acc_len window), then raises IOC_Irq.
+        After this returns, the DMA has RS=1 and a valid destination address.
+        The caller must then call rx.stream_enable(True) to open the AXI-Stream
+        gate, then call wait() to collect the data.
 
-        Parameters
-        ----------
-        n_packets : int
-            Packets to capture.  Must be <= the value set at construction.
-        timeout_s : float
-            How long to wait before raising TimeoutError.
-
-        Returns
-        -------
-        np.ndarray, shape (n_packets, 2, N_TONES), dtype int32
-            [:, 0, :] = I_result per window per channel
-            [:, 1, :] = Q_result per window per channel
+        The stream gate (demod_axi.stream_en) MUST be 0 when arm() is called.
         """
         if n_packets is None:
             n_packets = self._n_packets
@@ -202,34 +193,65 @@ class DMAReadout:
                 f"holds only {self._buf_bytes} B ({self._n_packets} packets)."
             )
 
-        # Clear any stale interrupt flag
-        sr = self._read(_DMASR)
-        if sr & _IOC_Irq:
-            self._write(_DMASR, sr | _IOC_Irq)
+        # Soft reset
+        self._write(_DMACR, _RESET)
+        deadline = time.monotonic() + 1.0
+        while self._read(_DMACR) & _RESET:
+            if time.monotonic() > deadline:
+                raise TimeoutError("DMA soft reset did not complete within 1 s")
+            time.sleep(0.001)
 
-        # Arm: program destination address and length (writing LENGTH starts the DMA)
+        # Start engine and program destination + length.
+        # stream_en=0 ensures TVALID=0 throughout, so the DMA never sees data
+        # before DA is programmed.  IOC_IrqEn=0: no interrupt, poll Idle instead.
+        self._write(_DMACR, _RS)
         self._write(_DA,     self._buf_phys & 0xFFFFFFFF)
         self._write(_DA_MSB, (self._buf_phys >> 32) & 0xFFFFFFFF)
         self._write(_LENGTH,  total_bytes)
 
-        # Poll for IOC_Irq (transfer complete)
+        self._n_active = n_packets
+
+    def wait(self, timeout_s: float = 30.0) -> np.ndarray:
+        """
+        Poll DMASR.Idle (bit 1) until transfer complete, then return the data.
+
+        Must be called after arm() and after rx.stream_enable(True).
+        IOC_IrqEn is always 0; we never use IOC_Irq.
+
+        Returns
+        -------
+        np.ndarray, shape (n_packets, 2, N_TONES), dtype int32
+            [:, 0, :] = I_result per window per channel
+            [:, 1, :] = Q_result per window per channel
+        """
+        n_packets   = self._n_active
+        total_bytes = n_packets * PACKET_BYTES
+
         deadline = time.monotonic() + timeout_s
         while True:
             sr = self._read(_DMASR)
-            if sr & _IOC_Irq:
-                self._write(_DMASR, sr | _IOC_Irq)   # clear flag
+            if sr & _Idle:
                 break
             if time.monotonic() > deadline:
                 raise TimeoutError(
                     f"DMA capture of {n_packets} packets timed out after "
                     f"{timeout_s:.1f} s.  DMASR={sr:#010x}"
                 )
-            time.sleep(0.0001)   # 100 µs poll — fine for multi-ms captures
+            time.sleep(0.0001)   # 100 µs poll
 
-        # Read buffer into numpy: 32 int32 words per packet → reshape to (n, 2, 16)
-        words = (ctypes.c_int32 * (total_bytes // 4)).from_address(self._buf_virt)
-        data = np.array(words, dtype=np.int32).reshape(n_packets, 2, N_TONES)
-        return data
+        # ACP writes bypass the CPU cache (AWUSER=0 → non-shareable path through
+        # the SCU).  The cached virtual address still holds the stale zeros from
+        # allocation.  Re-map the same physical pages via /dev/mem with O_SYNC,
+        # which gives a device (uncacheable) mapping that reads directly from DDR.
+        fd2 = os.open("/dev/mem", os.O_RDONLY | os.O_SYNC)
+        try:
+            mm = mmap.mmap(fd2, total_bytes, mmap.MAP_SHARED, mmap.PROT_READ,
+                           offset=self._buf_phys)
+            data = np.frombuffer(mm[:total_bytes], dtype=np.int32).copy()
+            mm.close()
+        finally:
+            os.close(fd2)
+        return data.reshape(n_packets, 2, N_TONES)
 
     # ------------------------------------------------------------------
     # Diagnostics
@@ -237,9 +259,9 @@ class DMAReadout:
     def status(self):
         cr = self._read(_DMACR)
         sr = self._read(_DMASR)
-        print(f"S2MM_DMACR = {cr:#010x}  RS={int(bool(cr & _RS))}  "
-              f"IOC_IrqEn={int(bool(cr & _IOC_IrqEn))}")
+        print(f"S2MM_DMACR = {cr:#010x}  RS={int(bool(cr & _RS))}")
         print(f"S2MM_DMASR = {sr:#010x}  Halted={int(bool(sr & _Halted))}  "
+              f"Idle={int(bool(sr & _Idle))}  "
               f"IOC_Irq={int(bool(sr & _IOC_Irq))}")
         print(f"Buffer     = virt {self._buf_virt:#010x}  "
               f"phys {self._buf_phys:#010x}  "
@@ -251,7 +273,11 @@ class DMAReadout:
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     import argparse
+    import sys
     from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from demod_control import Demodulator
 
     parser = argparse.ArgumentParser(
         description="Capture I/Q packets via AXI DMA and save to .npz"
@@ -266,21 +292,29 @@ if __name__ == "__main__":
                         help="Print DMA register status and exit")
     args = parser.parse_args()
 
-    with DMAReadout(n_packets=args.n_packets) as dma:
+    with DMAReadout(n_packets=args.n_packets) as dma, Demodulator() as rx:
         if args.status:
             dma.status()
+            rx.status()
         else:
             t_est = args.n_packets * args.acc_len / 125e6
             print(f"Capturing {args.n_packets} packets  "
-                  f"(~{t_est * 1e3:.1f} ms at acc_len={args.acc_len}, "
-                  f"125 MHz clock) …")
-            t0 = time.monotonic()
-            data = dma.capture(args.n_packets, timeout_s=t_est * 3 + 5)
-            elapsed = time.monotonic() - t0
+                  f"(~{t_est * 1e3:.1f} ms at acc_len={args.acc_len}) …")
 
-            I = data[:, 0, :]   # (n_packets, 16)  int32
+            rx.stream_enable(False)        # ensure gate is closed before arming DMA
+            rx.set_n_pkt(args.n_packets)   # tell RTL how many packets before TLAST
+            dma.arm(args.n_packets)        # reset + RS=1 + DA + LENGTH
+            rx.stream_enable(True)         # open gate — data now flows into armed DMA
+
+            try:
+                t0 = time.monotonic()
+                data = dma.wait(timeout_s=t_est * 3 + 5)
+                elapsed = time.monotonic() - t0
+            finally:
+                rx.stream_enable(False)  # always close the gate
+
+            I = data[:, 0, :]
             Q = data[:, 1, :]
-
             out = Path(args.out)
             np.savez(out, I=I, Q=Q, acc_len=args.acc_len, n_packets=args.n_packets)
             print(f"Saved → {out}  ({elapsed:.2f} s wall clock)")

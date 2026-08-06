@@ -20,6 +20,8 @@ N_TONES   = 16
 _OFF_PHASE_INC = 0x000   # [0..15] × 4 bytes, W
 _OFF_TONE_EN   = 0x040   # 16-bit bitmask,     W
 _OFF_ACC_LEN   = 0x044   # 20-bit,              W  (default 1000)
+_OFF_STREAM_EN = 0x048   # bit 0: AXI-Stream gate (0=disabled, 1=enabled)
+_OFF_N_PKT     = 0x04C   # 16-bit packets per DMA transfer (default 1); must match dma.arm(n)
 _OFF_I_RESULT  = 0x080   # [0..15] × 4 bytes,  R  signed int32
 _OFF_Q_RESULT  = 0x0C0   # [0..15] × 4 bytes,  R  signed int32
 
@@ -90,6 +92,19 @@ class Demodulator:
     def disable_all(self):
         self._write(_OFF_TONE_EN, 0)
 
+    def stream_enable(self, en: bool = True):
+        """Enable (True) or disable (False) the AXI-Stream output to the DMA.
+        Must be called AFTER the DMA is fully armed (DA + LENGTH written)."""
+        self._write(_OFF_STREAM_EN, 1 if en else 0)
+
+    def set_n_pkt(self, n: int):
+        """Set number of packets per DMA transfer.
+        Must match the n_packets argument passed to dma.arm().
+        TLAST is asserted only on the last flit of the n-th packet."""
+        if not 1 <= n <= 0xFFFF:
+            raise ValueError("n_pkt must be 1..65535")
+        self._write(_OFF_N_PKT, n & 0xFFFF)
+
     # ------------------------------------------------------------------
     # Readout
 
@@ -119,10 +134,14 @@ class Demodulator:
     # Status
 
     def status(self):
-        mask    = self._read_u32(_OFF_TONE_EN) & 0xFFFF
-        acc_len = self._read_u32(_OFF_ACC_LEN) & 0xFFFFF
-        print(f"acc_len = {acc_len}  ({acc_len / self._fclk * 1e6:.1f} µs per window)")
-        print(f"tone_en = 0x{mask:04X}")
+        mask      = self._read_u32(_OFF_TONE_EN)   & 0xFFFF
+        acc_len   = self._read_u32(_OFF_ACC_LEN)   & 0xFFFFF
+        stream_en = self._read_u32(_OFF_STREAM_EN) & 0x1
+        n_pkt     = self._read_u32(_OFF_N_PKT)     & 0xFFFF
+        print(f"acc_len   = {acc_len}  ({acc_len / self._fclk * 1e6:.1f} µs per window)")
+        print(f"tone_en   = 0x{mask:04X}")
+        print(f"stream_en = {stream_en}")
+        print(f"n_pkt     = {n_pkt}")
         I, Q = self.read_iq_raw()
         for ch in range(N_TONES):
             raw  = self._read_u32(_OFF_PHASE_INC + ch * 4)

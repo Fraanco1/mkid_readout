@@ -68,9 +68,7 @@ set_property -dict [list \
     CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {125} \
     CONFIG.PCW_EN_CLK0_PORT             {1}   \
     CONFIG.PCW_EN_RST0_PORT             {1}   \
-    CONFIG.PCW_USE_S_AXI_HP0            {1}   \
-    CONFIG.PCW_USE_FABRIC_INTERRUPT     {1}   \
-    CONFIG.PCW_IRQ_F2P_INTR             {1}   \
+    CONFIG.PCW_USE_S_AXI_ACP            {1}   \
 ] [get_bd_cells ps7]
 
 # Creates DDR and FIXED_IO external ports required by PS7
@@ -88,10 +86,10 @@ connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
     [get_bd_pins ps7/M_AXI_GP0_ACLK]
 
-# HP0 slave clock — DMA writes DDR through this port
+# ACP slave clock — DMA writes DDR via SCU/coherency port
 connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
-    [get_bd_pins ps7/S_AXI_HP0_ACLK]
+    [get_bd_pins ps7/S_AXI_ACP_ACLK]
 
 # ---- Processor System Reset ---------------------------------------------
 create_bd_cell -type ip \
@@ -281,21 +279,27 @@ connect_bd_net [get_bd_pins dac_oddr_0/dac_rst_o] [get_bd_ports dac_rst_o]
 
 # ---- AXI DMA (S2MM only — stream-to-memory, no scatter-gather) ----------
 #
-# Data path: demod_axi_0 AXIS → axi_dma_0 → hp0_smc → ps7 HP0 → DDR
+# Data path: demod_axi_0 AXIS → axi_dma_0 → acp_smc → ps7 ACP → DDR
 # Control:   ps7 GP0 → axi_smc M02 → axi_dma_0 S_AXI_LITE
 # Interrupt: axi_dma_0 s2mm_introut → ps7 IRQ_F2P
 #
 # Packet size: 32 flits × 32 bits = 128 bytes (I[0..15] then Q[0..15]).
-# Burst size 16 × 8-byte HP0 beats = 128 bytes → one burst per packet.
+# M_AXI data width = 64 bit to match ACP's native 64-bit interface.
+# acp_smc then only does AXI4→AXI3 protocol conversion (no width conversion),
+# which avoids the startup AWREADY stall seen with 32-bit M_AXI + width upsizing.
+# c_s2mm_tdata_width stays 32 bit; the DMA packs two 32-bit stream beats into
+# each 64-bit AXI write internally.  Data layout in DDR is identical (LE int32).
 create_bd_cell -type ip \
     -vlnv xilinx.com:ip:axi_dma:7.1 \
     axi_dma_0
 
 set_property -dict [list \
-    CONFIG.c_include_mm2s       {0}  \
-    CONFIG.c_include_s2mm       {1}  \
-    CONFIG.c_include_sg         {0}  \
-    CONFIG.c_s2mm_burst_size    {16} \
+    CONFIG.c_include_mm2s            {0}  \
+    CONFIG.c_include_s2mm            {1}  \
+    CONFIG.c_include_sg              {0}  \
+    CONFIG.c_s2mm_burst_size         {16} \
+    CONFIG.c_m_axi_s2mm_data_width   {64} \
+    CONFIG.c_s2mm_tdata_width        {32} \
 ] [get_bd_cells axi_dma_0]
 
 # Clocks — single clock domain (125 MHz)
@@ -318,24 +322,25 @@ connect_bd_intf_net \
     [get_bd_intf_pins axi_smc/M02_AXI] \
     [get_bd_intf_pins axi_dma_0/S_AXI_LITE]
 
-# Memory write path: DMA M_AXI_S2MM → hp0_smc → ps7 HP0
-# SmartConnect handles AXI4 (DMA) → AXI3 (HP0) protocol conversion.
-create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 hp0_smc
-set_property CONFIG.NUM_SI {1} [get_bd_cells hp0_smc]
-set_property CONFIG.NUM_MI {1} [get_bd_cells hp0_smc]
+# Memory write path: DMA M_AXI_S2MM → acp_smc → ps7 ACP → SCU → DDR
+# SmartConnect converts AXI4/32-bit (DMA) → AXI3/64-bit (ACP).
+# ACP bypasses the HP→DDR arbiter; the SCU path always returns BVALID.
+create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 acp_smc
+set_property CONFIG.NUM_SI {1} [get_bd_cells acp_smc]
+set_property CONFIG.NUM_MI {1} [get_bd_cells acp_smc]
 
 connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
-    [get_bd_pins hp0_smc/aclk]
+    [get_bd_pins acp_smc/aclk]
 connect_bd_net \
     [get_bd_pins rst_125M/peripheral_aresetn] \
-    [get_bd_pins hp0_smc/aresetn]
+    [get_bd_pins acp_smc/aresetn]
 connect_bd_intf_net \
     [get_bd_intf_pins axi_dma_0/M_AXI_S2MM] \
-    [get_bd_intf_pins hp0_smc/S00_AXI]
+    [get_bd_intf_pins acp_smc/S00_AXI]
 connect_bd_intf_net \
-    [get_bd_intf_pins hp0_smc/M00_AXI] \
-    [get_bd_intf_pins ps7/S_AXI_HP0]
+    [get_bd_intf_pins acp_smc/M00_AXI] \
+    [get_bd_intf_pins ps7/S_AXI_ACP]
 
 # AXI Stream: demod_axi_0 → DMA input
 # Vivado infers an AXI Stream interface bundle (M_AXIS) from the m_axis_t*
@@ -348,10 +353,10 @@ connect_bd_intf_net \
 # s_axi_aclk is declared with ASSOCIATED_BUSIF "s_axi:m_axis", so Vivado's
 # clock propagation assigns 125 MHz to m_axis during validate_bd_design.
 
-# Interrupt: S2MM completion → PS fabric interrupt 0
-connect_bd_net \
-    [get_bd_pins axi_dma_0/s2mm_introut] \
-    [get_bd_pins ps7/IRQ_F2P]
+# s2mm_introut is NOT connected to IRQ_F2P.
+# We poll DMASR.Idle (bit 1) from userspace with IOC_IrqEn=0.
+# A level-triggered IRQ_F2P with no Linux handler causes an interrupt storm
+# that locks the CPU whenever a transfer completes.
 
 # ---- AXI address assignment ---------------------------------------------
 # Slave addresses (PS GP0 view):
@@ -433,7 +438,7 @@ puts "  tone_gen_axi base addr  = 0x43C00000  (256 B)   — TX NCO control"
 puts "  demod_axi    base addr  = 0x43C10000  (4 KB)    — RX DDC control + I/Q regs"
 puts "  axi_dma_0    base addr  = 0x43C20000  (4 KB)    — DMA control (S2MM)"
 puts "  AXI GP0 data width      = 32 bit"
-puts "  AXI HP0                 = DMA write path to DDR (AXI4→AXI3 via hp0_smc)"
+puts "  AXI ACP                 = DMA write path to DDR (AXI4→AXI3/64b via acp_smc, SCU path)"
 puts "  IRQ_F2P\[0\]              = s2mm_introut (DMA transfer complete)"
 puts "  DMA packet              = 128 bytes: I\[0..15\] + Q\[0..15\], one per acc_len window"
 puts "  MMCM (clk_dac)          : 250 MHz + 250 MHz@-45 deg"

@@ -7,6 +7,10 @@
 //   0x000–0x03C : phase_inc[0..15]   NCO tuning words, f = phase_inc·f_clk/2^32
 //   0x040       : tone_en[15:0]      enable mask (reset to 0 = all silent)
 //   0x044       : acc_len[19:0]      samples per integration window (reset to 1000)
+//   0x048       : stream_en[0]       AXI-Stream gate (reset to 0 = DMA idle)
+//   0x04C       : n_pkt[15:0]        packets per DMA transfer (reset to 1); TLAST fires
+//                                    only on the last flit of the n_pkt-th packet so the
+//                                    DMA receives exactly n_pkt × 128 bytes before Idle.
 //   0x080–0x0BC : i_result[0..15]   accumulated I per tone (RO, 32-bit signed)
 //   0x0C0–0x0FC : q_result[0..15]   accumulated Q per tone (RO, 32-bit signed)
 //
@@ -14,6 +18,8 @@
 //   wa = 0x00–0x0F  → phase_inc[wa[3:0]]
 //   wa = 0x10       → tone_en
 //   wa = 0x11       → acc_len
+//   wa = 0x12       → stream_en (bit 0; write 1 to enable DMA stream)
+//   wa = 0x13       → n_pkt    (16 bits; must match n_packets passed to dma.arm())
 //   wa = 0x20–0x2F  → i_result[wa[3:0]]  (read-only)
 //   wa = 0x30–0x3F  → q_result[wa[3:0]]  (read-only)
 
@@ -72,6 +78,8 @@ module demod_axi #(
     logic [31:0]        phase_inc [N_TONES];
     logic [N_TONES-1:0] tone_en;
     logic [19:0]        acc_len;
+    logic               stream_en;
+    logic [15:0]        n_pkt;    // packets per DMA transfer; TLAST on last flit of n_pkt-th packet
 
     // ----- Result wires from demod_core ---------------------------------
     logic signed [31:0] i_result [N_TONES];
@@ -127,8 +135,10 @@ module demod_axi #(
             s_axi_bvalid <= 1'b0;
             s_axi_bresp  <= 2'b00;
             for (int i = 0; i < N_TONES; i++) phase_inc[i] <= '0;
-            tone_en <= '0;
-            acc_len <= 20'd1000;   // default: 8 µs integration at 125 MHz
+            tone_en   <= '0;
+            acc_len   <= 20'd1000;   // default: 8 µs integration at 125 MHz
+            stream_en <= 1'b0;       // DMA stream disabled until software arms the DMA
+            n_pkt     <= 16'd1;      // default: single packet per DMA transfer
         end else begin
             if (do_write) begin
                 casez (aw_wa)
@@ -148,6 +158,15 @@ module demod_axi #(
                         if (w_strb_lat[0]) acc_len[ 7: 0] <= w_data_lat[ 7: 0];
                         if (w_strb_lat[1]) acc_len[15: 8] <= w_data_lat[15: 8];
                         if (w_strb_lat[2]) acc_len[19:16] <= w_data_lat[19:16];
+                    end
+                    8'b0001_0010: begin
+                        // 0x048: stream_en (bit 0) — gate for AXI-Stream output
+                        if (w_strb_lat[0]) stream_en <= w_data_lat[0];
+                    end
+                    8'b0001_0011: begin
+                        // 0x04C: n_pkt — packets per DMA transfer (1..65535)
+                        if (w_strb_lat[0]) n_pkt[ 7:0] <= w_data_lat[ 7:0];
+                        if (w_strb_lat[1]) n_pkt[15:8] <= w_data_lat[15:8];
                     end
                     default: ;   // result registers are read-only; ignore writes
                 endcase
@@ -175,6 +194,8 @@ module demod_axi #(
                     8'b0000_????: s_axi_rdata <= phase_inc[s_axi_araddr[5:2]];
                     8'b0001_0000: s_axi_rdata <= {16'h0000, tone_en};
                     8'b0001_0001: s_axi_rdata <= {12'h000,  acc_len};
+                    8'b0001_0010: s_axi_rdata <= {31'h0,    stream_en};
+                    8'b0001_0011: s_axi_rdata <= {16'h0000, n_pkt};
                     8'b0010_????: s_axi_rdata <= i_result[s_axi_araddr[5:2]];
                     8'b0011_????: s_axi_rdata <= q_result[s_axi_araddr[5:2]];
                     default:      s_axi_rdata <= '0;
@@ -199,9 +220,10 @@ module demod_axi #(
     // internal FIFO).  If the DMA stalls longer than acc_len cycles the next
     // packet is lost — visible as a gap in the output stream.
 
-    logic [4:0] tx_cnt;
-    logic [4:0] tx_next;
-    logic       tx_busy;
+    logic [4:0]  tx_cnt;
+    logic [4:0]  tx_next;
+    logic        tx_busy;
+    logic [15:0] pkt_cnt;   // counts completed packets within the current DMA transfer
 
     assign tx_next = tx_cnt + 1'b1;
 
@@ -209,10 +231,20 @@ module demod_axi #(
         if (!s_axi_aresetn) begin
             tx_busy       <= 1'b0;
             tx_cnt        <= '0;
+            pkt_cnt       <= '0;
             m_axis_tvalid <= 1'b0;
             m_axis_tdata  <= '0;
             m_axis_tlast  <= 1'b0;
+        end else if (!stream_en) begin
+            // Abort any in-flight packet when stream gate closes so the next
+            // DMA arm always sees a clean serializer (tx_busy=0, TVALID=0).
+            tx_busy       <= 1'b0;
+            tx_cnt        <= '0;
+            pkt_cnt       <= '0;
+            m_axis_tvalid <= 1'b0;
+            m_axis_tlast  <= 1'b0;
         end else if (!tx_busy) begin
+            // stream_en=1 guaranteed here; no need to re-check it.
             if (result_valid) begin
                 tx_busy       <= 1'b1;
                 tx_cnt        <= '0;
@@ -222,15 +254,28 @@ module demod_axi #(
             end
         end else if (m_axis_tready) begin
             if (tx_cnt == 5'd31) begin
-                // Last flit accepted — end of packet
-                tx_busy       <= 1'b0;
-                m_axis_tvalid <= 1'b0;
-                m_axis_tlast  <= 1'b0;
+                // Last flit of this packet accepted.
+                if (pkt_cnt == n_pkt - 1) begin
+                    // Final packet of this DMA transfer: TLAST was already on
+                    // the wire; reset everything so the next arm() starts clean.
+                    tx_busy       <= 1'b0;
+                    m_axis_tvalid <= 1'b0;
+                    m_axis_tlast  <= 1'b0;
+                    pkt_cnt       <= '0;
+                end else begin
+                    // More packets remain: release the bus and wait for the
+                    // next result_valid to start the following packet.
+                    tx_busy       <= 1'b0;
+                    m_axis_tvalid <= 1'b0;
+                    m_axis_tlast  <= 1'b0;
+                    pkt_cnt       <= pkt_cnt + 1'b1;
+                end
             end else begin
                 tx_cnt       <= tx_next;
                 m_axis_tdata <= tx_next[4] ? 32'(q_result[tx_next[3:0]])
                                            : 32'(i_result[tx_next[3:0]]);
-                m_axis_tlast <= (tx_next == 5'd31);
+                // Assert TLAST only on the last flit of the last requested packet.
+                m_axis_tlast <= (tx_next == 5'd31) && (pkt_cnt == n_pkt - 1);
             end
         end
     end
