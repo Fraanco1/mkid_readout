@@ -81,6 +81,13 @@ with Demodulator() as rx:
     amplitude = np.abs(iq)
     phase = np.angle(iq, deg=True)
 
+    # DMA stream gate (used by dma_readout internally)
+    rx.stream_enable(True)       # open gate: TVALID enabled
+    rx.stream_enable(False)      # close gate: TVALID=0, in-flight packet aborted
+
+    # Number of packets before TLAST (used by dma_readout internally)
+    rx.set_n_pkt(1000)           # TLAST fires only at end of 1000th packet
+
     # Print all register values
     rx.status()
 ```
@@ -94,6 +101,8 @@ with Demodulator() as rx:
 | `set_acc_len(n)` | Set accumulation length (1 to 1,048,575 samples) |
 | `enable(mask)` | Enable channels by bitmask |
 | `disable_all()` | Disable all channels |
+| `stream_enable(en)` | Open (`True`) or close (`False`) the AXI-Stream gate |
+| `set_n_pkt(n)` | Set packets per DMA transfer before TLAST (1–65535) |
 | `wait_settle(n_windows)` | Sleep for `n_windows` accumulation periods |
 | `read_iq_raw()` | Return `(I, Q)` as two int32 arrays of shape (16,) |
 | `read_iq(n_avg)` | Average `n_avg` windows, return complex array of shape (16,) |
@@ -114,23 +123,28 @@ measurements.
 
 Captures a configurable number of I/Q packets from the AXI DMA S2MM channel.
 
-This module allocates a page-locked DDR buffer, programs the DMA, and waits for
-the transfer to complete.  The CPU is free during the DMA transfer.
+This module allocates a page-locked, physically-contiguous DDR buffer, programs
+the DMA, and waits for the transfer to complete.  The CPU is free during the DMA
+transfer.
 
 ### Class: DMAReadout
 
 ```python
-from dma_readout import DMAReadout
+from dma_readout   import DMAReadout
+from demod_control import Demodulator
 
-with DMAReadout(n_packets=1000) as dma:
-    # Capture 1000 packets (= 1000 accumulation windows)
-    data = dma.capture(n_packets=500)
+with DMAReadout(n_packets=1000) as dma, Demodulator() as rx:
+    # Required sequence — must follow this order to avoid AXI bus lockup:
+    rx.stream_enable(False)      # 1. close stream gate (hold TVALID=0)
+    rx.set_n_pkt(500)            # 2. tell RTL how many packets before TLAST
+    dma.arm(500)                 # 3. reset DMA, write RS=1 + DA + LENGTH
+    rx.stream_enable(True)       # 4. open gate — data now flows into armed DMA
+    data = dma.wait(timeout_s=5) # 5. poll DMASR.Idle; returns when done
+    rx.stream_enable(False)      # 6. close gate between captures
+
     # data.shape = (500, 2, 16), dtype int32
-    # data[:, 0, :] = I per (window, channel)
-    # data[:, 1, :] = Q per (window, channel)
-
-    I = data[:, 0, :]   # shape (500, 16)
-    Q = data[:, 1, :]
+    I = data[:, 0, :]   # shape (500, 16) — I per (window, channel)
+    Q = data[:, 1, :]   # shape (500, 16) — Q per (window, channel)
 
     amplitude = np.sqrt(I.astype(float)**2 + Q.astype(float)**2)
     phase     = np.degrees(np.arctan2(Q.astype(float), I.astype(float)))
@@ -140,14 +154,15 @@ with DMAReadout(n_packets=1000) as dma:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `n_packets` | 1000 | Maximum packets per capture (sets buffer size) |
+| `n_packets` | 1000 | Maximum packets per capture (sets buffer size at construction) |
 | `base` | 0x43C20000 | DMA peripheral base address |
 
 #### Methods
 
 | Method | Description |
 |--------|-------------|
-| `capture(n_packets, timeout_s)` | Capture `n_packets` I/Q packets via DMA |
+| `arm(n_packets, timeout_s)` | Reset DMA and arm for `n_packets` packets |
+| `wait(timeout_s)` | Poll `DMASR.Idle` until done; return data array |
 | `status()` | Print DMA register values and buffer addresses |
 
 #### Output data layout
@@ -156,7 +171,7 @@ Each 128-byte packet from the FPGA contains 32 × int32 words:
 - Words 0–15: `I_result[0..15]` (in-phase, signed 32-bit)
 - Words 16–31: `Q_result[0..15]` (quadrature, signed 32-bit)
 
-The `capture()` method returns this as a numpy array of shape `(n_packets, 2, 16)`:
+`wait()` returns a numpy array of shape `(n_packets, 2, 16)`:
 
 ```
 data[t, 0, ch] = I_result[ch] at time window t
@@ -165,20 +180,49 @@ data[t, 1, ch] = Q_result[ch] at time window t
 
 #### Timing
 
-With `acc_len = 1000` (default):
+With `acc_len = 1000`:
 - One packet every 8 µs
-- 1000 packets = 8 ms total transfer time
-- The DMA handles everything; `capture()` blocks for ~8 ms then returns
+- 1000 packets → 8 ms total transfer time
+- `wait()` polls at 100 µs intervals; CPU overhead is negligible
+
+#### Why arm() + wait() instead of a single capture()?
+
+The DMA must be armed **before** data flows.  `arm()` resets the DMA and writes
+the destination address; `wait()` blocks until the transfer finishes.  Splitting
+the two steps forces the caller to open the stream gate in between — the only safe
+point to do so.
 
 ### CLI usage
 
 ```bash
-# Capture 1000 packets and save to iq_capture.npz
-sudo python dma_readout.py --n-packets 1000 --acc-len 1000 --out iq_capture.npz
+# Capture 1000 packets, set demod, save to iq_capture.npz
+sudo python3 dma_readout.py --n-packets 1000 --acc-len 1000 \
+    --freqs 5 10 15 --out iq_capture.npz
 
-# Print DMA register status
-sudo python dma_readout.py --status
+# Capture without reconfiguring the demod (uses current register values)
+sudo python3 dma_readout.py --n-packets 500 --out iq_500.npz
+
+# Load and print a previously saved file (full per-packet table)
+sudo python3 dma_readout.py --load iq_capture.npz
+
+# Print DMA and demod register status
+sudo python3 dma_readout.py --status
 ```
+
+#### CLI arguments
+
+| Argument | Description |
+|----------|-------------|
+| `--n-packets N` | Number of packets to capture (default: 1000) |
+| `--acc-len N` | Set demod accumulation length before capture |
+| `--freqs MHz...` | Set demod NCO frequencies (MHz) before capture |
+| `--mask 0xHHHH` | Override tone enable bitmask (default: all supplied freqs) |
+| `--out FILE` | Output `.npz` filename (default: `iq_capture.npz`) |
+| `--load FILE` | Load and display a saved `.npz` file; exit without capturing |
+| `--status` | Print DMA and demod register state; exit without capturing |
+
+The `.npz` file contains arrays `I` and `Q` (shape `(n_packets, 16)`, dtype
+`int32`) plus scalars `acc_len` and `n_packets`.
 
 ---
 
@@ -310,12 +354,13 @@ with ToneGenerator() as tx, Demodulator() as rx:
 from tone_control  import ToneGenerator
 from demod_control import Demodulator
 from dma_readout   import DMAReadout
-import numpy as np
+import numpy as np, time
 
-freq = 5e6
+freq    = 5e6
 acc_len = 1000   # 8 µs per window
+n_pkt   = 5000   # 40 ms of data
 
-with ToneGenerator() as tx, Demodulator() as rx, DMAReadout(n_packets=5000) as dma:
+with ToneGenerator() as tx, Demodulator() as rx, DMAReadout(n_packets=n_pkt) as dma:
     tx.set_freqs([freq])
     tx.enable(0b1)
 
@@ -323,13 +368,20 @@ with ToneGenerator() as tx, Demodulator() as rx, DMAReadout(n_packets=5000) as d
     rx.set_freqs([freq])
     rx.enable(0b1)
 
-    # Capture 5000 windows = 40 ms of data
-    data = dma.capture(5000)   # blocks for ~40 ms
+    # Required capture sequence
+    rx.stream_enable(False)
+    rx.set_n_pkt(n_pkt)
+    dma.arm(n_pkt)
+    rx.stream_enable(True)
+    try:
+        data = dma.wait(timeout_s=n_pkt * acc_len / 125e6 * 3 + 5)
+    finally:
+        rx.stream_enable(False)
 
 I = data[:, 0, 0]   # channel 0, I component, all 5000 time samples
 Q = data[:, 1, 0]   # channel 0, Q component
 
-np.savez("capture.npz", I=I, Q=Q)
-print(f"Captured {len(I)} windows")
-print(f"|A| mean = {np.sqrt(I.astype(float)**2 + Q.astype(float)**2).mean():.0f}")
+np.savez("capture.npz", I=I, Q=Q, acc_len=acc_len, n_packets=n_pkt)
+print(f"Captured {len(I)} windows  "
+      f"|A| mean = {np.sqrt(I.astype(float)**2 + Q.astype(float)**2).mean():.0f}")
 ```

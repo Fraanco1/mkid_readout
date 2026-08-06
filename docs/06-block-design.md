@@ -35,9 +35,9 @@ source [get_property DIRECTORY [current_project]]/scripts/create_bd.tcl
                     │  │                         └──► M01 ──► demod_axi_0    │
                     │  │                         └──► M02 ──► axi_dma_0      │
                     │  │                                                       │
-                    │  │  S_AXI_HP0 ◄── hp0_smc ◄── axi_dma_0/M_AXI_S2MM   │
+                    │  │  S_AXI_ACP ◄── acp_smc ◄── axi_dma_0/M_AXI_S2MM   │
                     │  │                                                       │
-                    │  │  IRQ_F2P[0] ◄── axi_dma_0/s2mm_introut              │
+                    │  │  (s2mm_introut not connected — poll DMASR.Idle)      │
                     │  │                                                       │
                     │  tone_gen_axi_0 ──► i_out, q_out ──► dac_oddr_0        │
                     │                                         │                │
@@ -50,7 +50,7 @@ source [get_property DIRECTORY [current_project]]/scripts/create_bd.tcl
                     │               axi_dma_0/S_AXIS_S2MM                    │
                     │                    │  M_AXI_S2MM                        │
                     │                    ▼                                     │
-                    │               hp0_smc ──► ps7/S_AXI_HP0                │
+                    │               acp_smc ──► ps7/S_AXI_ACP                │
                     │                                                         │
                     │  clk_dac: 250 MHz (0°) ──► dac_oddr_0/clk_250          │
                     │           250 MHz (−45°) ──► dac_oddr_0/clk_250p       │
@@ -70,9 +70,12 @@ Key configuration:
 |-----------|-------|--------|
 | `PCW_FPGA0_PERIPHERAL_FREQMHZ` | 125 | Sets FCLK_CLK0 to 125 MHz |
 | `PCW_USE_M_AXI_GP0` | 1 | Enable AXI master port (CPU → FPGA registers) |
-| `PCW_USE_S_AXI_HP0` | 1 | Enable HP0 slave port (DMA → DDR) |
-| `PCW_USE_FABRIC_INTERRUPT` | 1 | Enable fabric-to-PS interrupt |
-| `PCW_IRQ_F2P_INTR` | 1 | Route IRQ_F2P to PS interrupt controller |
+| `PCW_USE_S_AXI_ACP` | 1 | Enable ACP slave port (DMA → DDR, cache-coherent path) |
+
+The ACP port is used instead of HP0 because the 64-bit DMA M_AXI_S2MM caused an
+`AWREADY` stall when width-converted through HP0.  ACP accepts 64-bit transactions
+natively.  Fabric interrupts are not enabled — `s2mm_introut` is left unconnected
+and software polls `DMASR.Idle` instead.
 
 The PS7 also manages DDR initialization, Ethernet, USB, and all other PS peripherals
 automatically — these are handled by the boot firmware.
@@ -168,22 +171,24 @@ Configuration:
 | `c_include_mm2s` | 0 | Disable MM2S (we don't need to read from memory) |
 | `c_include_s2mm` | 1 | Enable S2MM (stream → memory) |
 | `c_include_sg` | 0 | Simple mode (no scatter-gather) |
-| `c_s2mm_burst_size` | 16 | 16-beat AXI4 bursts to DDR (matches HP0 AXI3 max) |
+| `c_s2mm_burst_size` | 16 | 16-beat AXI4 bursts to DDR |
+| `c_m_axi_s2mm_data_width` | 64 | Match ACP's native 64-bit interface |
+| `c_sg_length_width` | 23 | Max transfer = 8 MB (~65535 packets); default 14 bits = 127 packets max |
 
 Connections:
 - AXI-Lite slave from `axi_smc/M02_AXI` (control registers)
 - `S_AXIS_S2MM` from `demod_axi_0/M_AXIS` (data input)
-- `M_AXI_S2MM` to `hp0_smc/S00_AXI` (DDR write path)
-- `s2mm_introut` to `ps7/IRQ_F2P[0:0]` (interrupt)
+- `M_AXI_S2MM` to `acp_smc/S00_AXI` (DDR write path via ACP)
+- `s2mm_introut` **not connected** (interrupt storm risk — poll `DMASR.Idle` instead)
 - All clocks from `ps7/FCLK_CLK0`
 - `axi_resetn` from `rst_125M/peripheral_aresetn`
 
-### hp0_smc — AXI SmartConnect (DMA → DDR)
+### acp_smc — AXI SmartConnect (DMA → DDR)
 
-A second SmartConnect that connects the DMA to the PS7 HP0 port.
+A SmartConnect that connects the DMA to the PS7 ACP port.
 
-The SmartConnect performs protocol conversion: the AXI DMA generates AXI4 transactions
-while HP0 uses the older AXI3 protocol.  This conversion is handled transparently.
+Performs AXI4 → AXI3 protocol conversion transparently (ACP is AXI3).  The DMA
+M_AXI_S2MM is 64-bit, matching the ACP native width, so no width conversion occurs.
 
 ---
 

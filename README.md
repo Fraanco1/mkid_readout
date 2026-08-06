@@ -314,6 +314,8 @@ Defined in `registers/demod_axi.rdl`. AXI base address: `0x43C10000`.
 | `0x000–0x03C` | `phase_inc[0..15]` | NCO tuning words (same formula as TX) |
 | `0x040` | `tone_en[15:0]` | Bit k = 1 enables tone k |
 | `0x044` | `acc_len[19:0]` | Samples per integration window (default 1000) |
+| `0x048` | `stream_en` | Bit 0 = 1 opens the AXI-Stream gate (TVALID enable) |
+| `0x04C` | `n_pkt[15:0]` | Packets per DMA transfer before TLAST fires (default 1) |
 | `0x080–0x0BC` | `i_result[0..15]` | Accumulated I, read-only, 32-bit signed |
 | `0x0C0–0x0FC` | `q_result[0..15]` | Accumulated Q, read-only, 32-bit signed |
 
@@ -374,6 +376,6 @@ FFT comparison with the Python model.
 - [x] TX: multi-tone IQ generator (16 × DDS, AXI4-Lite control, AD9767 DDR interface)
 - [x] RX: ADC interface (LTC2145-14, IOB capture, ODDR clock output)
 - [x] RX: 16-channel DDC (NCO × multiply × accumulate, AXI4-Lite results)
-- [ ] AXI DMA: stream I/Q results to DDR memory, PS interrupt — for high-rate logging
-- [ ] Software: demodulator control script (set tones, read I/Q, compute A and φ)
+- [x] AXI DMA: stream I/Q results to DDR memory — multi-packet capture via ACP, up to ~65535 packets per transfer
+- [x] Software: demodulator and DMA control scripts (set tones, configure demod, capture I/Q via DMA, save `.npz`)
 - [ ] Calibration: per-tone amplitude/phase reference measurement
