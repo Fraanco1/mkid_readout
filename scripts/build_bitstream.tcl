@@ -5,6 +5,7 @@ set proj_runs "[get_property DIRECTORY [current_project]]/mkid_readout.runs"
 foreach ooc_run {
     mkid_bd_demod_axi_0_0_synth_1
     mkid_bd_acp_smc_0_synth_1
+    mkid_bd_axi_dma_0_0_synth_1
 } {
     set ooc_dir "$proj_runs/$ooc_run"
     if {[file exists $ooc_dir]} {

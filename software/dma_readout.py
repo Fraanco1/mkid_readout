@@ -106,8 +106,9 @@ class DMAReadout:
         self._libc.mmap.restype   = ctypes.c_void_p
         self._libc.munmap.restype = ctypes.c_int
 
-        self._buf_virt = self._mmap_locked(self._alloc_bytes)
-        self._buf_phys = self._virt_to_phys(self._buf_virt)
+        self._pool_virt = None   # virtual base of the pool mmap (freed in close)
+        self._pool_size = 0
+        self._buf_virt, self._buf_phys = self._alloc_contiguous()
 
     def close(self):
         # Halt the DMA if it was running
@@ -117,7 +118,8 @@ class DMAReadout:
             pass
         self._regs.close()
         os.close(self._fd)
-        self._libc.munmap(ctypes.c_void_p(self._buf_virt), self._alloc_bytes)
+        if self._pool_virt is not None:
+            self._libc.munmap(ctypes.c_void_p(self._pool_virt), self._pool_size)
 
     def __enter__(self):
         return self
@@ -158,18 +160,58 @@ class DMAReadout:
         ctypes.memset(addr, 0, size)   # touch all pages to force physical allocation
         return addr
 
-    def _virt_to_phys(self, virt: int) -> int:
-        """Translate a virtual address to its physical address via /proc/self/pagemap."""
-        with open("/proc/self/pagemap", "rb") as f:
-            f.seek((virt // PAGE_SIZE) * 8)
-            entry = struct.unpack("Q", f.read(8))[0]
-        if not (entry >> 63):
+    # Pool size for contiguous-buffer search: 1 MB gives 256 candidate pages,
+    # almost always containing a contiguous run of the few pages we need.
+    _POOL_SIZE = 1024 * 1024
+
+    def _alloc_contiguous(self) -> tuple:
+        """Allocate a physically-contiguous page-locked buffer.
+
+        Returns (buf_virt, buf_phys).  Also sets self._pool_virt / _pool_size
+        which close() uses to free the underlying allocation.
+
+        Strategy: allocate a 1 MB pool, read all physical page numbers via
+        /proc/self/pagemap, and find the first run of n_pages consecutive PFNs.
+        A 1 MB pool (256 pages) reliably contains a contiguous sub-range even
+        on a mildly fragmented system.
+        """
+        n_pages = (self._alloc_bytes + PAGE_SIZE - 1) // PAGE_SIZE
+        if n_pages > self._POOL_SIZE // PAGE_SIZE:
             raise RuntimeError(
-                "DMA buffer page not present in physical memory. "
-                "Ensure the process runs as root and MAP_LOCKED succeeded."
+                f"n_pages={n_pages} exceeds pool size — reduce n_packets."
             )
-        pfn = entry & ((1 << 55) - 1)
-        return pfn * PAGE_SIZE + (virt % PAGE_SIZE)
+
+        pool_virt = self._mmap_locked(self._POOL_SIZE)
+        self._pool_virt = pool_virt
+        self._pool_size = self._POOL_SIZE
+
+        # Read all PFNs in the pool
+        pool_pages = self._POOL_SIZE // PAGE_SIZE
+        pfns = []
+        with open("/proc/self/pagemap", "rb") as f:
+            for i in range(pool_pages):
+                f.seek(((pool_virt + i * PAGE_SIZE) // PAGE_SIZE) * 8)
+                entry = struct.unpack("Q", f.read(8))[0]
+                if not (entry >> 63):
+                    raise RuntimeError(
+                        f"DMA pool page {i} not present in physical memory. "
+                        "Run as root and ensure MAP_LOCKED succeeded."
+                    )
+                pfns.append(entry & ((1 << 55) - 1))
+
+        # Find the first run of n_pages physically consecutive PFNs
+        for start in range(pool_pages - n_pages + 1):
+            if all(pfns[start + i] == pfns[start] + i for i in range(n_pages)):
+                buf_virt = pool_virt + start * PAGE_SIZE
+                buf_phys = pfns[start] * PAGE_SIZE
+                return buf_virt, buf_phys
+
+        raise RuntimeError(
+            f"No {n_pages}-page contiguous physical region in {pool_pages}-page pool. "
+            "The system memory is severely fragmented. "
+            "Permanent fix: add 'mem=504M' to the kernel cmdline (frees top 8 MB "
+            "of DDR from Linux) then use that fixed physical address."
+        )
 
     # ------------------------------------------------------------------
     # DMA engine control
@@ -284,22 +326,59 @@ if __name__ == "__main__":
     )
     parser.add_argument("--n-packets", type=int, default=1000,
                         metavar="N", help="Packets to capture (default: 1000)")
-    parser.add_argument("--acc-len",   type=int, default=1000,
-                        metavar="N", help="acc_len setting on demod (for timing display)")
+    parser.add_argument("--acc-len",   type=int, default=None,
+                        metavar="N", help="Accumulation length in samples; configures demod")
+    parser.add_argument("--freqs",     nargs="+", type=float, default=None,
+                        metavar="MHz", help="NCO frequencies in MHz; configures demod")
+    parser.add_argument("--mask",      type=lambda x: int(x, 0), default=None,
+                        metavar="0xHHHH", help="Tone enable bitmask (default: all supplied freqs)")
     parser.add_argument("--out",       type=str, default="iq_capture.npz",
                         help="Output .npz file")
     parser.add_argument("--status",    action="store_true",
                         help="Print DMA register status and exit")
+    parser.add_argument("--load",      type=str, default=None,
+                        metavar="FILE", help="Load and display a previously saved .npz file")
     args = parser.parse_args()
+
+    if args.load:
+        d = np.load(args.load)
+        I, Q = d["I"], d["Q"]
+        acc_len   = int(d["acc_len"])
+        n_packets = int(d["n_packets"])
+        dt        = acc_len / 125e6
+        amp   = np.sqrt(I.astype(float) ** 2 + Q.astype(float) ** 2)
+        phase = np.degrees(np.arctan2(Q.astype(float), I.astype(float)))
+        active = [ch for ch in range(N_TONES) if amp[:, ch].mean() > 1]
+        print(f"{args.load}  —  {n_packets} packets  acc_len={acc_len}  "
+              f"dt={dt * 1e6:.1f} µs  active channels: {active}")
+        for ch in active:
+            print(f"\n--- ch[{ch}] ---")
+            print(f"{'pkt':>6}  {'t_ms':>8}  {'I':>12}  {'Q':>12}  {'|A|':>12}  {'φ°':>8}")
+            for pkt in range(n_packets):
+                print(f"{pkt:6d}  {pkt * dt * 1e3:8.3f}  "
+                      f"{I[pkt, ch]:12d}  {Q[pkt, ch]:12d}  "
+                      f"{amp[pkt, ch]:12.0f}  {phase[pkt, ch]:8.2f}")
+        sys.exit(0)
 
     with DMAReadout(n_packets=args.n_packets) as dma, Demodulator() as rx:
         if args.status:
             dma.status()
             rx.status()
         else:
-            t_est = args.n_packets * args.acc_len / 125e6
+            # Configure demod if arguments were supplied
+            if args.freqs is not None:
+                rx.set_freqs(f * 1e6 for f in args.freqs)
+                mask = args.mask if args.mask is not None else (1 << len(args.freqs)) - 1
+                rx.enable(mask)
+                print(f"Demod: {len(args.freqs)} tone(s) at {args.freqs} MHz  "
+                      f"tone_en=0x{mask:04X}")
+            if args.acc_len is not None:
+                rx.set_acc_len(args.acc_len)
+
+            acc_len = args.acc_len if args.acc_len is not None else rx._acc_len
+            t_est = args.n_packets * acc_len / 125e6
             print(f"Capturing {args.n_packets} packets  "
-                  f"(~{t_est * 1e3:.1f} ms at acc_len={args.acc_len}) …")
+                  f"(~{t_est * 1e3:.1f} ms at acc_len={acc_len}) …")
 
             rx.stream_enable(False)        # ensure gate is closed before arming DMA
             rx.set_n_pkt(args.n_packets)   # tell RTL how many packets before TLAST
@@ -316,7 +395,7 @@ if __name__ == "__main__":
             I = data[:, 0, :]
             Q = data[:, 1, :]
             out = Path(args.out)
-            np.savez(out, I=I, Q=Q, acc_len=args.acc_len, n_packets=args.n_packets)
+            np.savez(out, I=I, Q=Q, acc_len=acc_len, n_packets=args.n_packets)
             print(f"Saved → {out}  ({elapsed:.2f} s wall clock)")
             amp = np.sqrt(I.astype(float) ** 2 + Q.astype(float) ** 2)
             for ch in range(N_TONES):
