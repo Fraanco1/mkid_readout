@@ -8,7 +8,10 @@ software/
 ├── tone_control.py     TX: set NCO frequencies, enable tones
 ├── demod_control.py    RX: configure demodulator, read I/Q registers
 ├── dma_readout.py      RX: continuous I/Q streaming via AXI DMA
-└── s21.py              High-level: VNA-style S21 measurement
+├── s21.py              High-level: VNA-style S21 measurement
+└── plot/
+    ├── plot_npz.py     Plot S21 sweep .npz files (amp + phase vs. frequency)
+    └── plot_dma.py     Plot S21 timestream .npz files (amp + phase vs. time)
 ```
 
 ---
@@ -263,15 +266,69 @@ The division cancels:
 ### Measurement commands
 
 ```bash
-# Measure S21 at specific frequencies (requires calibration)
+# Calibrate (loopback cable must be connected: TX OUT1/OUT2 → RX IN1/IN2)
+sudo python s21.py calibrate --freqs 4.0 4.1 4.2 4.3  # MHz
+
+# Measure S21 at specific frequencies (print to terminal)
 sudo python s21.py measure --freqs 4.0 4.1 4.2 4.3
 
-# Sweep S21 over a range (160 points from 4 to 5 MHz, in groups of 16)
-sudo python s21.py sweep --fstart 4.0 --fstop 5.0 --n 160
+# Measure and save to a .npz file
+sudo python s21.py measure --freqs 4.0 4.1 4.2 4.3 --out measure.npz
 
-# Slow monitoring of amplitude and phase (for resonator tuning, not photon detection)
+# Sweep S21 over a frequency range (one tone at a time, saves automatically)
+# Each point sends only one tone to the DUT — the DUT sees a single-tone signal.
+sudo python s21.py sweep --fstart 4.0 --fstop 5.0 --n 160 --out sweep.npz
+
+# Capture a time series (S21 vs time) at fixed frequencies via DMA
+# All n_samples are captured in a single, gapless DMA transfer.
+sudo python s21.py timestream --freqs 4.0 4.1 --n-samples 5000 \
+    --acc-len 1000 --out timestream.npz
+
+# Slow real-time monitoring (for resonator tuning or thermal checks, not photon detection)
 sudo python s21.py monitor --freqs 4.0 4.1 4.2 4.3 --acc-len 50000
 ```
+
+#### `timestream` — DMA time series
+
+The `timestream` subcommand captures a fixed number of consecutive S21 samples at one
+or more frequencies using a **single DMA transfer**.  Because all samples are
+captured in one transfer, there are no gaps between samples.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `--freqs MHz...` | required | Frequencies to monitor (up to 16) |
+| `--n-samples N` | 1000 | Number of time samples to capture |
+| `--acc-len N` | 10000 | Accumulation length (sets sample rate: dt = acc_len / 125 MHz) |
+| `--out FILE` | `s21_timestream.npz` | Output filename |
+
+**Sample rate and capture length**:
+
+```
+dt (s/sample) = acc_len / 125e6
+f_s (samples/s) = 125e6 / acc_len
+t_total (s) = n_samples × dt
+```
+
+| acc_len | dt | f_s | 1000 samples |
+|---------|----|-----|--------------|
+| 1 000 | 8 µs | 125 kHz | 8 ms |
+| 10 000 | 80 µs | 12.5 kHz | 0.8 s |
+| 100 000 | 0.8 ms | 1.25 kHz | 0.8 s |
+
+**Buffer limit**: the DMA buffer must fit in physically-contiguous DDR memory.
+If `n_samples × 128 bytes` exceeds the contiguous pool (~128 KB by default),
+the capture will fail with `RuntimeError: No N-page contiguous physical region`.
+Run `sync && echo 3 > /proc/sys/vm/drop_caches` to defragment before large captures.
+
+**Output `.npz` arrays**:
+
+| Array | Shape | Description |
+|-------|-------|-------------|
+| `t` | (n_samples,) | Time axis (s) |
+| `freqs` | (n_freqs,) | Tone frequencies (Hz) |
+| `s21` | (n_samples, n_freqs) | Complex S21 |
+| `amp_dB` | (n_samples, n_freqs) | \|S21\| in dB |
+| `phase_deg` | (n_samples, n_freqs) | ∠S21 in degrees |
 
 ### Class: MKIDReadout
 
@@ -305,6 +362,62 @@ is limited by Linux `time.sleep()` resolution (~100–500 µs).  It is suitable 
 
 It is **not** suitable for photon detection, which requires uninterrupted 8 µs
 time resolution — only achievable with the DMA streaming path.
+
+---
+
+## plot/ — visualization scripts
+
+Two stand-alone scripts in `software/plot/` visualize the `.npz` files produced
+by `s21.py`.  They run on any machine with matplotlib (not just the RedPitaya).
+
+### plot_npz.py — S21 sweep
+
+Plots amplitude and phase vs. frequency for `.npz` files from `s21.py sweep`
+or `s21.py measure --out`.
+
+```bash
+# Basic plot (IF frequency axis)
+python plot_npz.py s21_sweep.npz
+
+# Convert to RF axis with LO at 5080 MHz
+python plot_npz.py s21_sweep.npz --lo-mhz 5080
+
+# Mark resonances and apply median smoothing
+python plot_npz.py s21_sweep.npz --lo-mhz 5080 \
+    --resonances 5082.23 5084.89 --smooth 11
+
+# Save instead of displaying
+python plot_npz.py s21_sweep.npz --out sweep.png
+```
+
+| Argument | Description |
+|----------|-------------|
+| `file` | `.npz` from `sweep` or `measure --out` |
+| `--lo-mhz MHz` | Add LO offset to convert IF→RF axis |
+| `--resonances MHz...` | Vertical dashed lines at expected resonances |
+| `--smooth N` | Median filter kernel (odd integer; 1 = off) |
+| `--out FILE` | Save figure to file instead of displaying |
+
+### plot_dma.py — S21 timestream
+
+Plots amplitude and phase vs. time for `.npz` files from `s21.py timestream`.
+
+```bash
+# Plot all frequency channels
+python plot_dma.py s21_timestream.npz
+
+# Plot only channels 0 and 1
+python plot_dma.py s21_timestream.npz --channels 0 1
+
+# Save figure
+python plot_dma.py s21_timestream.npz --out timestream.png
+```
+
+| Argument | Description |
+|----------|-------------|
+| `file` | `.npz` from `timestream` |
+| `--channels N...` | Frequency indices to plot (default: all) |
+| `--out FILE` | Save figure to file instead of displaying |
 
 ---
 

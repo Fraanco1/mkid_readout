@@ -176,12 +176,13 @@ be lower than in Step 2 (roughly 1/16th, since the DAC power is shared among 16 
 from tone_control  import ToneGenerator
 from demod_control import Demodulator
 from dma_readout   import DMAReadout
-import numpy as np
+import numpy as np, time
 
 freq    = 5e6
 acc_len = 1000   # 8 µs per window
+n_pkt   = 1000
 
-with ToneGenerator() as tx, Demodulator() as rx, DMAReadout(n_packets=1000) as dma:
+with ToneGenerator() as tx, Demodulator() as rx, DMAReadout(n_packets=n_pkt) as dma:
     tx.set_freqs([freq])
     tx.enable(0b1)
 
@@ -189,15 +190,25 @@ with ToneGenerator() as tx, Demodulator() as rx, DMAReadout(n_packets=1000) as d
     rx.set_freqs([freq])
     rx.enable(0b1)
 
-    print("Capturing 1000 packets via DMA...")
-    data = dma.capture(1000, timeout_s=10.0)
+    time.sleep(2 * acc_len / 125e6)   # let accumulators flush
+
+    # Required capture sequence (order matters to avoid AXI bus lockup)
+    rx.stream_enable(False)
+    rx.set_n_pkt(n_pkt)
+    dma.arm(n_pkt)
+    rx.stream_enable(True)
+    try:
+        print(f"Capturing {n_pkt} packets via DMA...")
+        data = dma.wait(timeout_s=10.0)
+    finally:
+        rx.stream_enable(False)
 
     I = data[:, 0, 0].astype(float)
     Q = data[:, 1, 0].astype(float)
     A = np.sqrt(I**2 + Q**2)
     phi = np.degrees(np.arctan2(Q, I))
 
-    print(f"\nChannel 0 statistics over 1000 windows:")
+    print(f"\nChannel 0 statistics over {n_pkt} windows:")
     print(f"  |A| mean = {A.mean():.0f}  std = {A.std():.0f}")
     print(f"  φ   mean = {phi.mean():.1f}°  std = {phi.std():.2f}°")
     print(f"\nFirst 5 packets:")
@@ -240,25 +251,45 @@ sudo python3 s21.py measure --freqs 1 2 3 4 5 6 7 8
 **Sweep example**:
 ```bash
 sudo python3 s21.py sweep --fstart 1.0 --fstop 10.0 --n 144 --out sweep.npz
-python3 << 'EOF'
-import numpy as np, matplotlib.pyplot as plt
-d = np.load("sweep.npz")
-fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
-ax1.plot(d["freqs"]/1e6, d["amp_dB"])
-ax1.set_ylabel("|S21| (dB)")
-ax2.plot(d["freqs"]/1e6, d["phase_deg"])
-ax2.set_ylabel("∠S21 (°)")
-ax2.set_xlabel("Frequency (MHz)")
-plt.tight_layout()
-plt.savefig("s21_sweep.png")
-print("Saved s21_sweep.png")
-EOF
+
+# Copy sweep.npz to your workstation, then plot with:
+python3 plot/plot_npz.py sweep.npz --out sweep.png
 ```
 
 **Expected with loopback**: flat |S21| ≈ 0 dB, flat phase ≈ 0° across the band.
 
 **Expected with an MKID resonator**: a dip in |S21| at the resonant frequency, with a
 characteristic 360° phase rotation (or 180° for a notch resonator) centered on the dip.
+
+---
+
+## Step 6: S21 timestream (gapless DMA time series)
+
+**Goal**: capture a continuous, gapless time series of S21 at fixed frequencies.
+
+The `timestream` subcommand captures all samples in a single DMA transfer — no
+gaps between samples.  Use this to track resonator dynamics over time.
+
+```bash
+# Capture 2000 samples at two frequencies, acc_len=1000 (dt = 8 µs)
+# Total capture: 2000 × 8 µs = 16 ms
+sudo python3 s21.py timestream --freqs 4.0 4.1 --n-samples 2000 \
+    --acc-len 1000 --out timestream.npz
+
+# Copy to workstation and plot
+python3 plot/plot_dma.py timestream.npz
+```
+
+**If the DMA allocation fails** (`RuntimeError: No N-page contiguous physical region`):
+```bash
+sync && echo 3 > /proc/sys/vm/drop_caches
+```
+Then retry.  The pool is limited to ~128 KB by default; reduce `--n-samples` if
+defragmentation does not help.
+
+**Expected with loopback**: amplitude ≈ 0 dB (flat), phase ≈ 0° (stable).
+There will be a slow IQ phasor rotation (~0.1–1 Hz) from TX/RX NCO frequency
+mismatch if the tones are not perfectly on-grid.
 
 ---
 
@@ -271,5 +302,6 @@ characteristic 360° phase rotation (or 180° for a notch resonator) centered on
 | `|A|` fluctuates | Frequency mismatch TX≠RX | `tx.set_freqs` and `rx.set_freqs` same value? |
 | DMA timeout | DMA not receiving stream | `rx.enable()` called? `dma.status()` for DMASR |
 | DMA data all zeros | Physical address wrong | Run as root? MAP_LOCKED succeeded? |
+| `RuntimeError: No N-page contiguous region` | Fragmented DDR | `sync && echo 3 > /proc/sys/vm/drop_caches` |
 | S21 not flat | Cable reflections or impedance mismatch | Recalibrate; check SMA connector torque |
 | Vivado timing failure | RTL path too slow | See `report_timing_summary` in build |
