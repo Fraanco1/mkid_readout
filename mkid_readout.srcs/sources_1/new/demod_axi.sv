@@ -255,21 +255,17 @@ module demod_axi #(
         end else if (m_axis_tready) begin
             if (tx_cnt == 5'd31) begin
                 // Last flit of this packet accepted.
-                if (pkt_cnt == n_pkt - 1) begin
-                    // Final packet of this DMA transfer: TLAST was already on
-                    // the wire; reset everything so the next arm() starts clean.
-                    tx_busy       <= 1'b0;
-                    m_axis_tvalid <= 1'b0;
-                    m_axis_tlast  <= 1'b0;
-                    pkt_cnt       <= '0;
-                end else begin
-                    // More packets remain: release the bus and wait for the
-                    // next result_valid to start the following packet.
-                    tx_busy       <= 1'b0;
-                    m_axis_tvalid <= 1'b0;
-                    m_axis_tlast  <= 1'b0;
-                    pkt_cnt       <= pkt_cnt + 1'b1;
-                end
+                // Always release the bus and wait for the next result_valid.
+                // TLAST was already on the wire for the n_pkt-th packet;
+                // pkt_cnt wraps to 0 so the next group starts clean.
+                // In simple-DMA mode the DMA goes Idle after TLAST and drives
+                // TREADY=0, stalling this serializer until stream_en=0.
+                // In scatter-gather mode the DMA loads the next descriptor
+                // immediately, so streaming continues uninterrupted.
+                tx_busy       <= 1'b0;
+                m_axis_tvalid <= 1'b0;
+                m_axis_tlast  <= 1'b0;
+                pkt_cnt       <= (pkt_cnt == n_pkt - 1) ? '0 : pkt_cnt + 1'b1;
             end else begin
                 tx_cnt       <= tx_next;
                 m_axis_tdata <= tx_next[4] ? 32'(q_result[tx_next[3:0]])

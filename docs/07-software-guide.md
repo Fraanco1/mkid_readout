@@ -288,37 +288,46 @@ sudo python s21.py timestream --freqs 4.0 4.1 --n-samples 5000 \
 sudo python s21.py monitor --freqs 4.0 4.1 4.2 4.3 --acc-len 50000
 ```
 
-#### `timestream` — DMA time series
+#### `timestream` — continuous gapless DMA time series
 
-The `timestream` subcommand captures a fixed number of consecutive S21 samples at one
-or more frequencies using a **single DMA transfer**.  Because all samples are
-captured in one transfer, there are no gaps between samples.
+The `timestream` subcommand captures S21 at fixed frequencies over time using
+**scatter-gather DMA** (SG-DMA).  Instead of one giant contiguous buffer (which
+fails on fragmented DDR), SG-DMA chains many small independently-allocated buffers.
+The DMA engine fills them sequentially with no gap between buffers.
+
+> **Bitstream requirement**: `timestream` requires the SG-capable bitstream
+> (`c_include_sg=1` in the AXI DMA IP).  Rebuild with `scripts/create_bd.tcl`
+> and `scripts/build_bitstream.tcl`.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `--freqs MHz...` | required | Frequencies to monitor (up to 16) |
-| `--n-samples N` | 1000 | Number of time samples to capture |
+| `--n-samples N` | 10000 | Total time samples to capture |
 | `--acc-len N` | 10000 | Accumulation length (sets sample rate: dt = acc_len / 125 MHz) |
+| `--pkts-per-buf N` | 1024 | Packets per DMA buffer = TLAST period (128 KiB per buffer) |
 | `--out FILE` | `s21_timestream.npz` | Output filename |
 
 **Sample rate and capture length**:
 
 ```
 dt (s/sample) = acc_len / 125e6
-f_s (samples/s) = 125e6 / acc_len
-t_total (s) = n_samples × dt
+t_total (s)   = n_samples × dt
+n_buffers     = ceil(n_samples / pkts_per_buf)
+mem_total     = n_buffers × pkts_per_buf × 128 B  (spread across n_buffers small allocs)
 ```
 
-| acc_len | dt | f_s | 1000 samples |
-|---------|----|-----|--------------|
-| 1 000 | 8 µs | 125 kHz | 8 ms |
-| 10 000 | 80 µs | 12.5 kHz | 0.8 s |
-| 100 000 | 0.8 ms | 1.25 kHz | 0.8 s |
+| acc_len | dt | f_s | 10 s capture | n_buffers (pkts_per_buf=1024) |
+|---------|----|-----|--------------|-------------------------------|
+| 1 000 | 8 µs | 125 kHz | 1,250,000 pkts | 1 221 |
+| 10 000 | 80 µs | 12.5 kHz | 125,000 pkts | 123 |
+| 100 000 | 0.8 ms | 1.25 kHz | 12,500 pkts | 13 |
 
-**Buffer limit**: the DMA buffer must fit in physically-contiguous DDR memory.
-If `n_samples × 128 bytes` exceeds the contiguous pool (~128 KB by default),
-the capture will fail with `RuntimeError: No N-page contiguous physical region`.
-Run `sync && echo 3 > /proc/sys/vm/drop_caches` to defragment before large captures.
+**How scatter-gather avoids the contiguous-memory limit**:
+
+Each DMA buffer is 1024 × 128 = 128 KB, allocated independently.  Even a
+heavily fragmented DDR system can provide many 128 KB contiguous regions.
+The SG engine reads a descriptor ring (stored in a ~78 KB contiguous region)
+and fills each buffer in sequence, with zero gap between them.
 
 **Output `.npz` arrays**:
 
@@ -362,6 +371,88 @@ is limited by Linux `time.sleep()` resolution (~100–500 µs).  It is suitable 
 
 It is **not** suitable for photon detection, which requires uninterrupted 8 µs
 time resolution — only achievable with the DMA streaming path.
+
+---
+
+## dma_sg_readout.py — DMAScatterGather
+
+Continuous, gapless I/Q streaming via AXI DMA scatter-gather mode.  Requires
+the SG-capable bitstream (`c_include_sg=1`).
+
+### How scatter-gather DMA works
+
+The AXI DMA SG engine maintains a linked list of **buffer descriptors** (BDs)
+stored in DDR.  Each BD points to a data buffer and a next-BD address.  The DMA
+reads each BD, fills its data buffer, marks the BD complete, and moves to the
+next one — all without CPU intervention between buffers.
+
+```
+BD[0] ──► data_buf[0] (128 KiB)     \
+BD[1] ──► data_buf[1] (128 KiB)      ├── each BD/buffer allocated independently
+…                                     │   (no giant contiguous region needed)
+BD[N] ──► data_buf[N] (128 KiB)     /
+```
+
+The FPGA serializer (`demod_axi`) generates TLAST every `n_pkt` packets (set via
+`rx.set_n_pkt(pkts_per_buf)`).  Each TLAST completes one BD and triggers the SG
+engine to move to the next BD.  The stream never pauses between BDs.
+
+### Class: DMAScatterGather
+
+```python
+from dma_sg_readout import DMAScatterGather
+from demod_control  import Demodulator
+import math, time
+
+freq         = 5e6
+acc_len      = 1000     # 8 µs per sample
+n_samples    = 1_250_000  # 10 seconds
+pkts_per_buf = 1024
+n_buffers    = math.ceil(n_samples / pkts_per_buf)
+
+with DMAScatterGather(n_buffers, pkts_per_buf) as sg, Demodulator() as rx:
+    rx.set_acc_len(acc_len)
+    rx.set_freqs([freq]); rx.enable(0b1)
+
+    # Required sequence
+    rx.stream_enable(False)
+    rx.set_n_pkt(pkts_per_buf)   # TLAST period = pkts_per_buf packets
+    sg.arm()                      # reset DMA, configure CURDESC/TAILDESC
+    rx.stream_enable(True)        # data flows continuously into descriptor chain
+    data = sg.wait(timeout_s=15)  # blocks until all BDs complete
+    rx.stream_enable(False)
+
+# data.shape = (n_buffers × pkts_per_buf, 2, 16)
+I = data[:n_samples, 0, 0]   # channel 0, I component, all time samples
+Q = data[:n_samples, 1, 0]
+```
+
+#### Constructor parameters
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `n_buffers` | — | Number of DMA buffers to chain |
+| `pkts_per_buf` | 1024 | Packets per buffer; must match `rx.set_n_pkt()` |
+| `base` | 0x43C20000 | DMA peripheral base address |
+
+#### Methods
+
+| Method | Description |
+|--------|-------------|
+| `arm()` | Reset DMA and configure CURDESC/TAILDESC; stream gate must be 0 |
+| `wait(timeout_s)` | Poll last BD STATUS.Cmplt; return concatenated data array |
+| `status()` | Print SG register values and BD completion count |
+
+### Hardware path
+
+```
+demod_axi   m_axis  ──►  axi_dma_0 S_AXIS_S2MM  ──►  (data)  M_AXI_S2MM  ──►  acp_smc  ──►  PS7 ACP  ──►  DDR
+                                                       (descs) M_AXI_SG    ──►  sg_smc   ──►  PS7 HP0  ──►  DDR
+```
+
+M_AXI_S2MM (data write): through ACP, cache-coherent, as before.
+M_AXI_SG (descriptor read/write): through HP0, non-cached; CPU writes
+descriptors via `/dev/mem` with `O_SYNC` (strongly-ordered, bypasses CPU cache).
 
 ---
 

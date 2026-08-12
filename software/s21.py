@@ -16,6 +16,9 @@ Workflow
 5.  Or sweep a continuous range (groups of 16 tones):
         python s21.py sweep --fstart 4.0 --fstop 5.0 --n 160
 
+6.  Continuous gapless S21 time series (scatter-gather DMA, requires SG bitstream):
+        python s21.py timestream --freqs 4.0 4.1 --n-samples 1250000 --acc-len 1000
+
 How it works
 ------------
 S21(f) = (I_dut(f) + j·Q_dut(f)) / (I_ref(f) + j·Q_ref(f))
@@ -250,33 +253,41 @@ def cmd_load(args):
 
 
 def cmd_timestream(args):
-    """Capture a time series of S21 at fixed frequencies via a single DMA transfer."""
-    from dma_readout import DMAReadout
+    """Capture a gapless S21 time series at fixed frequencies via scatter-gather DMA."""
+    from dma_sg_readout import DMAScatterGather
 
-    freqs    = np.array(args.freqs) * 1e6
-    ref      = _load_ref()
-    mask     = (1 << len(freqs)) - 1
-    n        = args.n_samples
-    acc_len  = args.acc_len
-    dt       = acc_len / 125e6
-    t_cap    = n * dt
+    import math
+    freqs        = np.array(args.freqs) * 1e6
+    ref          = _load_ref()
+    mask         = (1 << len(freqs)) - 1
+    n            = args.n_samples
+    acc_len      = args.acc_len
+    pkts_per_buf = args.pkts_per_buf
+    dt           = acc_len / 125e6
+    t_cap        = n * dt
+    n_buffers    = math.ceil(n / pkts_per_buf)
+    n_total      = n_buffers * pkts_per_buf   # may be slightly larger than n
 
     print(f"Recording {n} samples at {[round(f/1e6,4) for f in freqs]} MHz")
-    print(f"  acc_len={acc_len}  dt={dt*1e3:.3f} ms/sample  total={t_cap:.2f} s")
+    print(f"  acc_len={acc_len}  dt={dt*1e6:.1f} µs/sample  total={t_cap:.2f} s")
+    print(f"  {n_buffers} DMA buffers × {pkts_per_buf} pkts "
+          f"({pkts_per_buf * 128 >> 10} KiB each)")
 
-    with MKIDReadout(acc_len=acc_len) as r, DMAReadout(n_packets=n) as dma:
+    with MKIDReadout(acc_len=acc_len) as r, \
+         DMAScatterGather(n_buffers, pkts_per_buf) as sg:
         r.set_tones(freqs, mask)
-        time.sleep(2 * dt)             # flush accumulators after set_tones
+        time.sleep(2 * dt)              # flush accumulators after set_tones
         r.rx.stream_enable(False)
-        r.rx.set_n_pkt(n)
-        dma.arm(n)
+        r.rx.set_n_pkt(pkts_per_buf)   # TLAST fires every pkts_per_buf packets
+        sg.arm()
         r.rx.stream_enable(True)
         try:
-            data = dma.wait(timeout_s=t_cap * 3 + 5)
+            data = sg.wait(timeout_s=t_cap * 2 + 10)
         finally:
             r.rx.stream_enable(False)
 
-    # data shape: (n, 2, 16)
+    # data shape: (n_total, 2, 16) — truncate to requested n
+    data = data[:n]
     I = data[:, 0, :len(freqs)].astype(float)
     Q = data[:, 1, :len(freqs)].astype(float)
     iq_arr = I + 1j * Q
@@ -384,13 +395,15 @@ if __name__ == "__main__":
 
     # timestream
     p = sub.add_parser("timestream",
-                       help="Capture S21 time series at fixed frequencies via DMA")
-    p.add_argument("--freqs",     nargs="+", type=float, required=True, metavar="MHz")
-    p.add_argument("--n-samples", type=int,  default=1000, metavar="N",
-                   help="Number of samples (default: 1000)")
-    p.add_argument("--acc-len",   type=int,  default=10_000, metavar="N",
+                       help="Continuous gapless S21 time series via scatter-gather DMA")
+    p.add_argument("--freqs",        nargs="+", type=float, required=True, metavar="MHz")
+    p.add_argument("--n-samples",    type=int,  default=10_000, metavar="N",
+                   help="Total samples to capture (default: 10000)")
+    p.add_argument("--acc-len",      type=int,  default=10_000, metavar="N",
                    help="Accumulation length in samples (default: 10000)")
-    p.add_argument("--out",       type=str,  default="s21_timestream.npz",
+    p.add_argument("--pkts-per-buf", type=int,  default=1024, metavar="N",
+                   help="Packets per DMA buffer / TLAST period (default: 1024, ≈128 KiB)")
+    p.add_argument("--out",          type=str,  default="s21_timestream.npz",
                    help="Output .npz filename (default: s21_timestream.npz)")
 
     # monitor
