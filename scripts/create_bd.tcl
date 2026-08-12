@@ -312,6 +312,7 @@ set_property -dict [list \
 # Clocks — single clock domain (125 MHz)
 connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/s_axi_lite_aclk]
 connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/m_axi_s2mm_aclk]
+connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/m_axi_sg_aclk]
 
 # s_axis_s2mm_aclk exists only in some IP versions; connect conditionally
 set s2mm_axis_clk [get_bd_pins -quiet axi_dma_0/s_axis_s2mm_aclk]
