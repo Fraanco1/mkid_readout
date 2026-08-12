@@ -279,9 +279,8 @@ sudo python s21.py measure --freqs 4.0 4.1 4.2 4.3 --out measure.npz
 # Each point sends only one tone to the DUT — the DUT sees a single-tone signal.
 sudo python s21.py sweep --fstart 4.0 --fstop 5.0 --n 160 --out sweep.npz
 
-# Capture a time series (S21 vs time) at fixed frequencies via DMA
-# All n_samples are captured in a single, gapless DMA transfer.
-sudo python s21.py timestream --freqs 4.0 4.1 --n-samples 5000 \
+# Continuous gapless S21 time series via scatter-gather DMA
+sudo python s21.py timestream --freqs 4.0 4.1 --n-samples 1250000 \
     --acc-len 1000 --out timestream.npz
 
 # Slow real-time monitoring (for resonator tuning or thermal checks, not photon detection)

@@ -13,7 +13,7 @@ Workflow
 4.  Measure S21 at specific tones:
         python s21.py measure --freqs 4.0 4.1 4.2 4.3
 
-5.  Or sweep a continuous range (groups of 16 tones):
+5.  Or sweep a continuous range, one tone at a time:
         python s21.py sweep --fstart 4.0 --fstop 5.0 --n 160
 
 6.  Continuous gapless S21 time series (scatter-gather DMA, requires SG bitstream):
@@ -27,13 +27,8 @@ The fixed phase offset between the TX and RX NCOs (φ₀, set at power-on)
 appears in both numerator and denominator and cancels in the division.
 Cable delay φ_cable(f) = 2π·f·τ also cancels the same way.
 
-DMA mode
---------
-Pass --dma-n-pkt N to use AXI DMA for averaging instead of the polling
-register-read path.  N packets are captured per frequency group and averaged
-coherently.  This gives better SNR at the cost of longer capture time:
-  N=100,  acc_len=10000 → 8 ms per group, SNR improvement ≈ 10×
-  N=1000, acc_len=10000 → 80 ms per group, SNR improvement ≈ 32×
+calibrate / measure / sweep use the polling register-read path (no DMA).
+timestream uses scatter-gather DMA for continuous, gapless capture.
 """
 
 import argparse
@@ -57,22 +52,15 @@ N_TONES    = 16
 # Combined TX + RX controller
 # ---------------------------------------------------------------------------
 class MKIDReadout:
-    def __init__(self, acc_len: int = 10_000, dma_n_pkt: int = 0):
+    def __init__(self, acc_len: int = 10_000):
         self.tx = ToneGenerator()
         self.rx = Demodulator()
         self.rx.set_acc_len(acc_len)
-        self._acc_len   = acc_len
-        self._dma_n_pkt = dma_n_pkt
-        self._dma       = None
-        if dma_n_pkt > 0:
-            from dma_readout import DMAReadout
-            self._dma = DMAReadout(n_packets=dma_n_pkt)
+        self._acc_len = acc_len
 
     def close(self):
         self.tx.close()
         self.rx.close()
-        if self._dma is not None:
-            self._dma.close()
 
     def __enter__(self):
         return self
@@ -93,32 +81,9 @@ class MKIDReadout:
         self.rx.enable(mask)
 
     def measure_iq(self, n_avg: int = 4) -> np.ndarray:
-        """Return averaged complex I+jQ[16] after waiting for accumulators to flush.
-
-        Uses DMA if dma_n_pkt > 0 (n_avg is ignored in that case),
-        otherwise uses polling register reads.
-        """
-        if self._dma is not None:
-            return self._measure_iq_dma()
+        """Return averaged complex I+jQ[16] via polling register reads."""
         time.sleep(2 * self._acc_len / 125e6)
         return self.rx.read_iq(n_avg)
-
-    def _measure_iq_dma(self) -> np.ndarray:
-        """Capture self._dma_n_pkt packets; return coherently averaged I+jQ[16]."""
-        time.sleep(2 * self._acc_len / 125e6)  # flush accumulators after set_tones()
-        self.rx.stream_enable(False)
-        self.rx.set_n_pkt(self._dma_n_pkt)
-        self._dma.arm(self._dma_n_pkt)
-        self.rx.stream_enable(True)
-        try:
-            t_cap = self._dma_n_pkt * self._acc_len / 125e6
-            data = self._dma.wait(timeout_s=t_cap * 3 + 5)
-        finally:
-            self.rx.stream_enable(False)
-        # data shape: (n_pkt, 2, 16), dtype int32
-        I_mean = data[:, 0, :].mean(axis=0).astype(float)
-        Q_mean = data[:, 1, :].mean(axis=0).astype(float)
-        return I_mean + 1j * Q_mean
 
     def sweep(self, freqs_hz, n_avg: int = 4, ref: dict = None):
         """
@@ -191,7 +156,7 @@ def cmd_calibrate(args):
     print(f"Calibrating {len(freqs)} tone(s) — TX must be looped back to RX")
     freqs_out = []
     iq_out    = []
-    with MKIDReadout(acc_len=args.acc_len, dma_n_pkt=args.dma_n_pkt) as r:
+    with MKIDReadout(acc_len=args.acc_len) as r:
         for freq in freqs:
             r.set_tones([freq], mask=1)
             iq = r.measure_iq(args.n_avg)
@@ -212,7 +177,7 @@ def cmd_measure(args):
     freqs = np.array(args.freqs) * 1e6
     ref   = _load_ref()
 
-    with MKIDReadout(acc_len=args.acc_len, dma_n_pkt=args.dma_n_pkt) as r:
+    with MKIDReadout(acc_len=args.acc_len) as r:
         _, s21, amp_dB, phase_deg = r.sweep(freqs, args.n_avg, ref)
 
     label = "|S21| (dB)" if ref else "raw |A|"
@@ -228,12 +193,11 @@ def cmd_sweep(args):
     freqs = np.linspace(args.fstart * 1e6, args.fstop * 1e6, args.n)
     ref   = _load_ref()
 
-    n_windows = args.dma_n_pkt if args.dma_n_pkt > 0 else args.n_avg
-    t_est     = len(freqs) * (2 + n_windows) * args.acc_len / 125e6
+    t_est = len(freqs) * (2 + args.n_avg) * args.acc_len / 125e6
     print(f"Sweeping {args.n} points, one tone at a time  "
           f"(estimated {t_est:.1f} s) …")
 
-    with MKIDReadout(acc_len=args.acc_len, dma_n_pkt=args.dma_n_pkt) as r:
+    with MKIDReadout(acc_len=args.acc_len) as r:
         freqs, s21, amp_dB, phase_deg = r.sweep(freqs, args.n_avg, ref)
 
     out = Path(args.out)
@@ -359,14 +323,10 @@ if __name__ == "__main__":
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     def _add_common(p):
-        p.add_argument("--acc-len",   type=int, default=10_000,
+        p.add_argument("--acc-len", type=int, default=10_000,
                        metavar="N", help="Accumulation length in samples (default: 10000)")
-        p.add_argument("--n-avg",     type=int, default=4,
-                       metavar="N", help="Windows averaged per freq (polling path, default: 4)")
-        p.add_argument("--dma-n-pkt", type=int, default=0,
-                       metavar="N",
-                       help="Use DMA averaging: capture N packets per freq group "
-                            "(0 = disabled, use polling register reads)")
+        p.add_argument("--n-avg",   type=int, default=4,
+                       metavar="N", help="Windows averaged per freq (default: 4)")
 
     # calibrate
     p = sub.add_parser("calibrate", help="Loopback calibration (TX→RX patch cable)")
