@@ -69,7 +69,6 @@ set_property -dict [list \
     CONFIG.PCW_EN_CLK0_PORT             {1}   \
     CONFIG.PCW_EN_RST0_PORT             {1}   \
     CONFIG.PCW_USE_S_AXI_ACP            {1}   \
-    CONFIG.PCW_USE_S_AXI_HP0            {1}   \
 ] [get_bd_cells ps7]
 
 # Creates DDR and FIXED_IO external ports required by PS7
@@ -92,10 +91,6 @@ connect_bd_net \
     [get_bd_pins ps7/FCLK_CLK0] \
     [get_bd_pins ps7/S_AXI_ACP_ACLK]
 
-# HP0 slave clock — DMA SG engine reads/writes descriptors via HP0
-connect_bd_net \
-    [get_bd_pins ps7/FCLK_CLK0] \
-    [get_bd_pins ps7/S_AXI_HP0_ACLK]
 
 # ---- Processor System Reset ---------------------------------------------
 create_bd_cell -type ip \
@@ -330,11 +325,17 @@ connect_bd_intf_net \
     [get_bd_intf_pins axi_smc/M02_AXI] \
     [get_bd_intf_pins axi_dma_0/S_AXI_LITE]
 
-# Memory write path: DMA M_AXI_S2MM → acp_smc → ps7 ACP → SCU → DDR
-# SmartConnect converts AXI4/32-bit (DMA) → AXI3/64-bit (ACP).
-# ACP bypasses the HP→DDR arbiter; the SCU path always returns BVALID.
+# Memory + SG path: both M_AXI_S2MM and M_AXI_SG → acp_smc → ps7 ACP → SCU → DDR
+#
+# Both the data stream (S2MM) and the SG descriptor engine use ACP, making them
+# cache-coherent with the CPU.  Descriptors written from Python (normal cached
+# memory) are immediately visible to the DMA via the SCU snoop bus — no /dev/mem
+# O_SYNC tricks or explicit cache flushes required.
+#
+# acp_smc: NUM_SI=2 (S2MM on S00, SG on S01), NUM_MI=1 (→ ACP).
+# SmartConnect arbitrates the two AXI4 masters and converts AXI4→AXI3 for ACP.
 create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 acp_smc
-set_property CONFIG.NUM_SI {1} [get_bd_cells acp_smc]
+set_property CONFIG.NUM_SI {2} [get_bd_cells acp_smc]
 set_property CONFIG.NUM_MI {1} [get_bd_cells acp_smc]
 
 connect_bd_net \
@@ -347,30 +348,11 @@ connect_bd_intf_net \
     [get_bd_intf_pins axi_dma_0/M_AXI_S2MM] \
     [get_bd_intf_pins acp_smc/S00_AXI]
 connect_bd_intf_net \
+    [get_bd_intf_pins axi_dma_0/M_AXI_SG] \
+    [get_bd_intf_pins acp_smc/S01_AXI]
+connect_bd_intf_net \
     [get_bd_intf_pins acp_smc/M00_AXI] \
     [get_bd_intf_pins ps7/S_AXI_ACP]
-
-# SG descriptor path: DMA M_AXI_SG → sg_smc → ps7 HP0 → DDR
-# The SG engine reads/writes buffer descriptors (64 B each) from DDR.
-# HP0 is used (not ACP) because descriptors are written by the CPU via
-# /dev/mem with O_SYNC (strongly-ordered, non-cacheable) and read by the DMA
-# from DDR — no cache coherency needed; HP0 is the standard SG port.
-create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 sg_smc
-set_property CONFIG.NUM_SI {1} [get_bd_cells sg_smc]
-set_property CONFIG.NUM_MI {1} [get_bd_cells sg_smc]
-
-connect_bd_net \
-    [get_bd_pins ps7/FCLK_CLK0] \
-    [get_bd_pins sg_smc/aclk]
-connect_bd_net \
-    [get_bd_pins rst_125M/peripheral_aresetn] \
-    [get_bd_pins sg_smc/aresetn]
-connect_bd_intf_net \
-    [get_bd_intf_pins axi_dma_0/M_AXI_SG] \
-    [get_bd_intf_pins sg_smc/S00_AXI]
-connect_bd_intf_net \
-    [get_bd_intf_pins sg_smc/M00_AXI] \
-    [get_bd_intf_pins ps7/S_AXI_HP0]
 
 # AXI Stream: demod_axi_0 → DMA input
 # Vivado infers an AXI Stream interface bundle (M_AXIS) from the m_axis_t*
@@ -468,8 +450,7 @@ puts "  tone_gen_axi base addr  = 0x43C00000  (256 B)   — TX NCO control"
 puts "  demod_axi    base addr  = 0x43C10000  (4 KB)    — RX DDC control + I/Q regs"
 puts "  axi_dma_0    base addr  = 0x43C20000  (4 KB)    — DMA control (S2MM)"
 puts "  AXI GP0 data width      = 32 bit"
-puts "  AXI ACP                 = DMA write path to DDR (AXI4→AXI3/64b via acp_smc, SCU path)"
-puts "  AXI HP0                 = DMA SG descriptor r/w (via sg_smc, 64-bit HP path)"
+puts "  AXI ACP                 = S2MM data + SG descriptors (via acp_smc NUM_SI=2, cache-coherent)"
 puts "  DMA mode                = Scatter-Gather S2MM (c_include_sg=1)"
 puts "  IRQ_F2P\[0\]              = not connected (poll DMASR.Idle / BD STATUS.Cmplt)"
 puts "  DMA packet              = 128 bytes: I\[0..15\] + Q\[0..15\], one per acc_len window"

@@ -9,9 +9,19 @@ ring.  The DMA fills them sequentially with no gap between buffers.
 Requirements
 ------------
 - Bitstream must be built with c_include_sg=1 (scatter-gather AXI DMA).
-- The FPGA serializer must generate periodic TLAST (every n_pkt packets) and
-  continue streaming afterwards — set demod_axi n_pkt = pkts_per_buf.
-- Run as root (requires /dev/mem access).
+- Both M_AXI_S2MM and M_AXI_SG must be routed through the ACP SmartConnect
+  so that descriptor reads/writes are cache-coherent with the CPU.
+- The FPGA serializer must assert TLAST every pkts_per_buf packets.
+  Set demod_axi n_pkt = pkts_per_buf before arming.
+- Run as root (requires /dev/mem access for DMA registers only).
+
+Cache coherency
+---------------
+Both the data buffers (S2MM) and the descriptor ring (SG) are allocated as
+normal MAP_LOCKED anonymous pages.  Because both DMA master ports go through
+ACP, all reads and writes are coherent with the CPU's L1/L2 caches via the
+SCU snoop bus.  No explicit cache maintenance or /dev/mem O_SYNC tricks are
+needed for the descriptor ring or data buffers.
 
 Usage
 -----
@@ -26,7 +36,7 @@ with DMAScatterGather(n_buffers=200, pkts_per_buf=1024) as sg, \
     rx.stream_enable(False)
 
 SG DMA register map (base 0x43C20000, S2MM channel, SG mode):
-  0x30  S2MM_DMACR   control  (RS[0], Reset[2], IOC_IrqEn[12])
+  0x30  S2MM_DMACR   control  (RS[0], Reset[2])
   0x34  S2MM_DMASR   status   (Halted[0], Idle[1])
   0x38  S2MM_CURDESC current descriptor pointer (low 32 bits)
   0x3C  S2MM_CURDESC_MSB                        (high 32 bits = 0)
@@ -61,11 +71,11 @@ N_TONES      = 16
 PACKET_BYTES = N_TONES * 2 * 4   # 128 bytes: I[0..15] + Q[0..15], each int32
 
 # S2MM SG register offsets
-_DMACR       = 0x30
-_DMASR       = 0x34
-_CURDESC     = 0x38
-_CURDESC_MSB = 0x3C
-_TAILDESC    = 0x40
+_DMACR        = 0x30
+_DMASR        = 0x34
+_CURDESC      = 0x38
+_CURDESC_MSB  = 0x3C
+_TAILDESC     = 0x40
 _TAILDESC_MSB = 0x44
 
 # DMACR bits
@@ -77,13 +87,13 @@ _Halted = 1 << 0
 _Idle   = 1 << 1
 
 # Buffer descriptor field offsets
-_BD_NXTDESC  = 0x00
-_BD_BUFADDR  = 0x08
-_BD_CONTROL  = 0x18
-_BD_STATUS   = 0x1C
-_BD_BYTES    = 64    # each BD is 64 bytes (0x40 aligned)
+_BD_NXTDESC = 0x00
+_BD_BUFADDR = 0x08
+_BD_CONTROL = 0x18
+_BD_STATUS  = 0x1C
+_BD_BYTES   = 64    # each BD is 64 bytes (0x40 aligned)
 
-# Pool size for contiguous-buffer search (allocate this, scan for contiguous PFNs)
+# Pool size for contiguous-buffer search
 _POOL_BYTES = 1024 * 1024   # 1 MB = 256 pages
 
 
@@ -94,6 +104,7 @@ def _get_libc():
     libc = ctypes.CDLL("libc.so.6", use_errno=True)
     libc.mmap.restype   = ctypes.c_void_p
     libc.munmap.restype = ctypes.c_int
+    libc.msync.restype  = ctypes.c_int
     return libc
 
 
@@ -128,11 +139,12 @@ def _alloc_contiguous(libc, n_bytes: int) -> tuple:
 
     Returns
     -------
-    (phys_addr, pool_virt, pool_size)
-        pool_virt / pool_size must be kept alive (the mmap that pins the pages).
-        Call libc.munmap(pool_virt, pool_size) in cleanup.
+    (phys_addr, virt_addr, pool_virt, pool_size)
+        phys_addr — physical address of the contiguous region (for DMA)
+        virt_addr — virtual address of the contiguous region (for CPU access)
+        pool_virt / pool_size — keep alive (the mmap that pins the pages).
     """
-    n_pages = (n_bytes + PAGE_SIZE - 1) // PAGE_SIZE
+    n_pages    = (n_bytes + PAGE_SIZE - 1) // PAGE_SIZE
     pool_pages = _POOL_BYTES // PAGE_SIZE
     if n_pages > pool_pages:
         raise RuntimeError(
@@ -156,8 +168,9 @@ def _alloc_contiguous(libc, n_bytes: int) -> tuple:
 
     for start in range(pool_pages - n_pages + 1):
         if all(pfns[start + i] == pfns[start] + i for i in range(n_pages)):
-            buf_phys = pfns[start] * PAGE_SIZE
-            return buf_phys, pool_virt, _POOL_BYTES
+            phys_addr = pfns[start] * PAGE_SIZE
+            virt_addr = pool_virt + start * PAGE_SIZE
+            return phys_addr, virt_addr, pool_virt, _POOL_BYTES
 
     libc.munmap(ctypes.c_void_p(pool_virt), _POOL_BYTES)
     raise RuntimeError(
@@ -175,12 +188,13 @@ class DMAScatterGather:
 
     Parameters
     ----------
-    n_buffers   : int
-        Number of DMA buffers to chain.  Total capture = n_buffers × pkts_per_buf packets.
+    n_buffers    : int
+        Number of DMA buffers to chain.
+        Total capture = n_buffers × pkts_per_buf packets.
     pkts_per_buf : int
-        Packets per buffer.  Must match the n_pkt register set on demod_axi.
-        Buffer size = pkts_per_buf × 128 bytes.  Must fit in the 1 MB contiguous
-        pool (~1000 packets max for typical fragmented DDR; use drop_caches first).
+        Packets per buffer.  Must match the n_pkt register on demod_axi
+        (which controls TLAST period).
+        Buffer size = pkts_per_buf × 128 bytes.
     base : int
         Physical base address of the AXI DMA peripheral.
 
@@ -206,33 +220,29 @@ class DMAScatterGather:
         self.buf_bytes    = pkts_per_buf * PACKET_BYTES
         self._libc        = _get_libc()
 
-        # Map DMA control registers
+        # Map DMA control registers via /dev/mem (O_SYNC = device/uncached)
         self._fd_reg = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
         self._regs   = mmap.mmap(
             self._fd_reg, PAGE_SIZE, mmap.MAP_SHARED,
             mmap.PROT_READ | mmap.PROT_WRITE, offset=base,
         )
 
-        # Allocate descriptor ring (physically contiguous; small — 64 B × n_buffers)
+        # Allocate descriptor ring as a normal locked anonymous buffer.
+        # Both M_AXI_SG and M_AXI_S2MM are routed through ACP, so the DMA
+        # is cache-coherent with the CPU.  No /dev/mem O_SYNC double-mapping
+        # is needed — ctypes writes to the virtual address are visible to the
+        # DMA via the SCU snoop bus.
         bd_ring_bytes = n_buffers * _BD_BYTES
-        self._bd_phys, self._bd_pool_virt, self._bd_pool_size = \
+        self._bd_phys, self._bd_virt, self._bd_pool_virt, self._bd_pool_size = \
             _alloc_contiguous(self._libc, bd_ring_bytes)
-
-        # Map descriptor ring uncached (O_SYNC) for CPU writes → DDR directly.
-        # The SG engine reads descriptors via HP0 from DDR; no cache coherency needed.
-        bd_ring_alloc = (bd_ring_bytes + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1)
-        self._bd_fd   = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
-        self._bd_mmap = mmap.mmap(
-            self._bd_fd, bd_ring_alloc, mmap.MAP_SHARED,
-            mmap.PROT_READ | mmap.PROT_WRITE, offset=self._bd_phys,
-        )
 
         # Allocate data buffers (each independently contiguous)
         self._buf_phys  = []
-        self._buf_pools = []   # keep alive to pin pages
+        self._buf_virt  = []
+        self._buf_pools = []
         for i in range(n_buffers):
             try:
-                phys, pool_virt, pool_size = \
+                phys, virt, pool_virt, pool_size = \
                     _alloc_contiguous(self._libc, self.buf_bytes)
             except RuntimeError as e:
                 self._cleanup_partial(i)
@@ -241,24 +251,16 @@ class DMAScatterGather:
                     "Try: sync && echo 3 > /proc/sys/vm/drop_caches"
                 ) from None
             self._buf_phys.append(phys)
+            self._buf_virt.append(virt)
             self._buf_pools.append((pool_virt, pool_size))
 
         # Wire up the descriptor chain
         self._setup_bds()
 
     def _cleanup_partial(self, n_allocated: int):
-        """Free partially allocated resources (called on init failure)."""
         for pool_virt, pool_size in self._buf_pools[:n_allocated]:
             self._libc.munmap(ctypes.c_void_p(pool_virt), pool_size)
-        try:
-            self._bd_mmap.close()
-            os.close(self._bd_fd)
-        except Exception:
-            pass
-        try:
-            self._libc.munmap(ctypes.c_void_p(self._bd_pool_virt), self._bd_pool_size)
-        except Exception:
-            pass
+        self._libc.munmap(ctypes.c_void_p(self._bd_pool_virt), self._bd_pool_size)
 
     def close(self):
         try:
@@ -268,11 +270,6 @@ class DMAScatterGather:
         try:
             self._regs.close()
             os.close(self._fd_reg)
-        except Exception:
-            pass
-        try:
-            self._bd_mmap.close()
-            os.close(self._bd_fd)
         except Exception:
             pass
         self._libc.munmap(ctypes.c_void_p(self._bd_pool_virt), self._bd_pool_size)
@@ -286,7 +283,7 @@ class DMAScatterGather:
         self.close()
 
     # ------------------------------------------------------------------
-    # Register helpers
+    # Register helpers (AXI-Lite, via /dev/mem O_SYNC — device memory)
 
     def _write(self, offset: int, value: int):
         self._regs[offset:offset + 4] = struct.pack("<I", int(value) & 0xFFFFFFFF)
@@ -295,38 +292,28 @@ class DMAScatterGather:
         return struct.unpack("<I", self._regs[offset:offset + 4])[0]
 
     # ------------------------------------------------------------------
-    # Descriptor helpers
+    # Descriptor helpers (anonymous mmap, cache-coherent via ACP)
 
     def _bd_write(self, idx: int, field_off: int, value: int):
-        off = idx * _BD_BYTES + field_off
-        self._bd_mmap[off:off + 4] = struct.pack("<I", int(value) & 0xFFFFFFFF)
+        addr = self._bd_virt + idx * _BD_BYTES + field_off
+        ctypes.cast(addr, ctypes.POINTER(ctypes.c_uint32))[0] = value & 0xFFFFFFFF
 
     def _bd_read(self, idx: int, field_off: int) -> int:
-        off = idx * _BD_BYTES + field_off
-        return struct.unpack("<I", self._bd_mmap[off:off + 4])[0]
+        addr = self._bd_virt + idx * _BD_BYTES + field_off
+        return ctypes.cast(addr, ctypes.POINTER(ctypes.c_uint32))[0]
 
     def _setup_bds(self):
         """Populate all buffer descriptors and chain them into a linear list."""
         for i in range(self.n_buffers):
-            # NXTDESC: point to the next descriptor (last wraps to first — harmless,
-            # since the DMA stops at TAILDESC and never reads past it)
             next_phys = self._bd_phys + ((i + 1) % self.n_buffers) * _BD_BYTES
             self._bd_write(i, _BD_NXTDESC + 0, next_phys)
-            self._bd_write(i, _BD_NXTDESC + 4, 0)           # MSB = 0
-
-            # BUFFER_ADDRESS: physical address of the data buffer
+            self._bd_write(i, _BD_NXTDESC + 4, 0)
             self._bd_write(i, _BD_BUFADDR + 0, self._buf_phys[i])
-            self._bd_write(i, _BD_BUFADDR + 4, 0)            # MSB = 0
-
-            # Reserved words
+            self._bd_write(i, _BD_BUFADDR + 4, 0)
             self._bd_write(i, 0x10, 0)
             self._bd_write(i, 0x14, 0)
-
-            # CONTROL: buffer length in bytes (how many bytes this descriptor can hold)
             self._bd_write(i, _BD_CONTROL, self.buf_bytes)
-
-            # STATUS: pre-clear (DMA will set Cmplt bit when done)
-            self._bd_write(i, _BD_STATUS, 0)
+            self._bd_write(i, _BD_STATUS,  0)
 
     # ------------------------------------------------------------------
     # DMA engine
@@ -335,14 +322,14 @@ class DMAScatterGather:
         """
         Reset the DMA and configure it for scatter-gather capture.
 
-        Must be called with stream_en=0.  After arm(), call
-        rx.stream_enable(True) to start streaming data into the descriptor chain.
+        Call with stream_en=0.  After arm(), call rx.stream_enable(True)
+        to start streaming data into the descriptor chain.
         """
-        # Clear STATUS bits in all descriptors
+        # Clear STATUS bits in all descriptors before arming
         for i in range(self.n_buffers):
             self._bd_write(i, _BD_STATUS, 0)
 
-        # Soft reset (bit 2)
+        # Soft reset (bit 2); poll until it self-clears
         self._write(_DMACR, _RESET)
         deadline = time.monotonic() + 2.0
         while self._read(_DMACR) & _RESET:
@@ -354,7 +341,7 @@ class DMAScatterGather:
         self._write(_CURDESC,     self._bd_phys & 0xFFFFFFFF)
         self._write(_CURDESC_MSB, 0)
 
-        # Start channel (RS=1); IOC_IrqEn=0 — poll completion
+        # Start channel (RS=1)
         self._write(_DMACR, _RS)
 
         # Write TAILDESC → triggers the DMA to begin fetching descriptors
@@ -366,9 +353,9 @@ class DMAScatterGather:
         """
         Wait for all buffers to be filled, then return the data.
 
-        Polls the STATUS.Cmplt bit of the last descriptor.  Because descriptors
-        are filled sequentially, Cmplt on the last one means all prior ones are
-        also complete.
+        Polls the STATUS.Cmplt bit (bit 31) of the last descriptor.
+        Because descriptors are filled sequentially, Cmplt on the last
+        one means all prior ones are also complete.
 
         Returns
         -------
@@ -378,8 +365,7 @@ class DMAScatterGather:
         """
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
-            status = self._bd_read(self.n_buffers - 1, _BD_STATUS)
-            if status & 0x80000000:   # Cmplt bit
+            if self._bd_read(self.n_buffers - 1, _BD_STATUS) & 0x80000000:
                 break
             time.sleep(0.001)
         else:
@@ -392,19 +378,14 @@ class DMAScatterGather:
                 f"{n_done}/{self.n_buffers} descriptors complete."
             )
 
-        # Read data from each buffer via /dev/mem O_SYNC (bypasses stale CPU cache)
-        chunks = []
-        for phys in self._buf_phys:
-            fd = os.open("/dev/mem", os.O_RDONLY | os.O_SYNC)
-            try:
-                mm = mmap.mmap(fd, self.buf_bytes, mmap.MAP_SHARED,
-                               mmap.PROT_READ, offset=phys)
-                data = np.frombuffer(mm[:self.buf_bytes], dtype=np.int32).copy()
-                mm.close()
-            finally:
-                os.close(fd)
-            chunks.append(data.reshape(self.pkts_per_buf, 2, N_TONES))
-
+        # Read data directly from the locked anonymous buffers (coherent via ACP)
+        n_words = self.buf_bytes // 4
+        chunks  = []
+        for virt in self._buf_virt:
+            arr = np.ctypeslib.as_array(
+                (ctypes.c_int32 * n_words).from_address(virt)
+            ).copy()
+            chunks.append(arr.reshape(self.pkts_per_buf, 2, N_TONES))
         return np.concatenate(chunks, axis=0)
 
     # ------------------------------------------------------------------
@@ -416,8 +397,10 @@ class DMAScatterGather:
         print(f"S2MM_DMACR   = {cr:#010x}  RS={int(bool(cr & _RS))}")
         print(f"S2MM_DMASR   = {sr:#010x}  Halted={int(bool(sr & _Halted))}  "
               f"Idle={int(bool(sr & _Idle))}")
-        print(f"S2MM_CURDESC = {self._read(_CURDESC):#010x}")
+        print(f"S2MM_CURDESC = {self._read(_CURDESC):#010x}  "
+              f"(expected ≥ {self._bd_phys:#010x})")
         print(f"BD ring      : phys={self._bd_phys:#010x}  "
+              f"virt={self._bd_virt:#010x}  "
               f"{self.n_buffers} × {_BD_BYTES} B = "
               f"{self.n_buffers * _BD_BYTES >> 10} KiB")
         print(f"Data buffers : {self.n_buffers} × {self.buf_bytes >> 10} KiB "
