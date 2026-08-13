@@ -45,8 +45,9 @@ def main():
     d         = np.load(path, allow_pickle=False)
     t         = d["t"]
     freqs     = d["freqs"]
-    amp_dB    = d["amp_dB"]    # (n_samples, n_freqs)
-    phase_deg = d["phase_deg"]
+    s21       = d["i"] + 1j * d["q"]   # (n_samples, n_freqs)
+    amp_dB    = 20 * np.log10(np.abs(s21) + 1e-30)
+    phase_deg = np.degrees(np.angle(s21))
 
     channels = args.channels if args.channels is not None else list(range(len(freqs)))
 

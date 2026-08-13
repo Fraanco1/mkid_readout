@@ -87,7 +87,6 @@ class MKIDReadout:
 
     def sweep(self, freqs_hz, n_avg: int = 4, ref: dict = None):
         """
-        Sweep through all requested frequencies in groups of 16.
 
         Parameters
         ----------
@@ -185,7 +184,7 @@ def cmd_measure(args):
 
     if args.out:
         out = Path(args.out)
-        np.savez(out, freqs=freqs, s21=s21, amp_dB=amp_dB, phase_deg=phase_deg)
+        np.savez(out, freqs=freqs, i=s21.real, q=s21.imag)
         print(f"Saved → {out}")
 
 
@@ -201,7 +200,7 @@ def cmd_sweep(args):
         freqs, s21, amp_dB, phase_deg = r.sweep(freqs, args.n_avg, ref)
 
     out = Path(args.out)
-    np.savez(out, freqs=freqs, s21=s21, amp_dB=amp_dB, phase_deg=phase_deg)
+    np.savez(out, freqs=freqs, i=s21.real, q=s21.imag)
     print(f"Saved {len(freqs)}-point sweep → {out}")
     _print_s21_table(freqs, amp_dB, phase_deg)
 
@@ -210,8 +209,9 @@ def cmd_load(args):
     """Display a previously saved sweep .npz file."""
     d         = np.load(args.file, allow_pickle=False)
     freqs     = d["freqs"]
-    amp_dB    = d["amp_dB"]
-    phase_deg = d["phase_deg"]
+    s21       = d["i"] + 1j * d["q"]
+    amp_dB    = 20 * np.log10(np.abs(s21) + 1e-30)
+    phase_deg = np.degrees(np.angle(s21))
     print(f"{args.file}  —  {len(freqs)}-point sweep")
     _print_s21_table(freqs, amp_dB, phase_deg)
 
@@ -266,11 +266,8 @@ def cmd_timestream(args):
     else:
         s21 = iq_arr
 
-    amp_dB    = 20 * np.log10(np.abs(s21) + 1e-30)
-    phase_deg = np.degrees(np.angle(s21))
-
     out = Path(args.out)
-    np.savez(out, t=t_arr, freqs=freqs, s21=s21, amp_dB=amp_dB, phase_deg=phase_deg)
+    np.savez(out, t=t_arr, freqs=freqs, i=s21.real, q=s21.imag)
     print(f"Saved {n} samples × {len(freqs)} freq(s) → {out}")
 
 
