@@ -354,7 +354,7 @@ connect_bd_intf_net \
     [get_bd_intf_pins acp_smc/M00_AXI] \
     [get_bd_intf_pins ps7/S_AXI_ACP]
 
-# AXI Stream: demod_axi_0 → DMA input
+# AXI Stream: demod_axi_0 → DMA input (direct, no FIFO)
 # Vivado infers an AXI Stream interface bundle (M_AXIS) from the m_axis_t*
 # port names on the module reference — use connect_bd_intf_net, not pin-by-pin.
 # m_axis_tkeep is hardwired to 4'hF inside demod_axi.sv.
@@ -451,7 +451,7 @@ puts "  demod_axi    base addr  = 0x43C10000  (4 KB)    — RX DDC control + I/Q
 puts "  axi_dma_0    base addr  = 0x43C20000  (4 KB)    — DMA control (S2MM)"
 puts "  AXI GP0 data width      = 32 bit"
 puts "  AXI ACP                 = S2MM data + SG descriptors (via acp_smc NUM_SI=2, cache-coherent)"
-puts "  DMA mode                = Scatter-Gather S2MM (c_include_sg=1)"
+puts "  DMA mode                = Scatter-Gather S2MM (c_include_sg=1), direct demod_axi_0 → S_AXIS_S2MM"
 puts "  IRQ_F2P\[0\]              = not connected (poll DMASR.Idle / BD STATUS.Cmplt)"
 puts "  DMA packet              = 128 bytes: I\[0..15\] + Q\[0..15\], one per acc_len window"
 puts "  MMCM (clk_dac)          : 250 MHz + 250 MHz@-45 deg"

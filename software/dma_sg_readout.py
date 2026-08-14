@@ -227,14 +227,24 @@ class DMAScatterGather:
             mmap.PROT_READ | mmap.PROT_WRITE, offset=base,
         )
 
-        # Allocate descriptor ring as a normal locked anonymous buffer.
-        # Both M_AXI_SG and M_AXI_S2MM are routed through ACP, so the DMA
-        # is cache-coherent with the CPU.  No /dev/mem O_SYNC double-mapping
-        # is needed — ctypes writes to the virtual address are visible to the
-        # DMA via the SCU snoop bus.
+        # Allocate descriptor ring and access it via /dev/mem O_SYNC (uncached).
+        # The ACP snoop path for M_AXI_SG *reads* is unreliable on this board:
+        # the DMA reads BD NXTDESC/BUFADDR from DDR instead of snooping the CPU
+        # L1/L2 cache, so it sees stale values from previous allocations at the
+        # same physical pages.  Using O_SYNC bypasses the CPU cache for all BD
+        # writes, ensuring DDR always has up-to-date descriptor content before
+        # the DMA reads them.  BD STATUS reads (CPU←DMA) are also DDR-coherent
+        # this way, since the DMA writes STATUS via ACP to DDR directly.
         bd_ring_bytes = n_buffers * _BD_BYTES
         self._bd_phys, self._bd_virt, self._bd_pool_virt, self._bd_pool_size = \
             _alloc_contiguous(self._libc, bd_ring_bytes)
+        bd_map_bytes = ((bd_ring_bytes + PAGE_SIZE - 1) // PAGE_SIZE) * PAGE_SIZE
+        self._bd_fd_mem = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
+        self._bd_mem = mmap.mmap(
+            self._bd_fd_mem, bd_map_bytes,
+            mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE,
+            offset=self._bd_phys,
+        )
 
         # Allocate data buffers (each independently contiguous)
         self._buf_phys  = []
@@ -268,6 +278,11 @@ class DMAScatterGather:
         except Exception:
             pass
         try:
+            self._bd_mem.close()
+            os.close(self._bd_fd_mem)
+        except Exception:
+            pass
+        try:
             self._regs.close()
             os.close(self._fd_reg)
         except Exception:
@@ -295,12 +310,12 @@ class DMAScatterGather:
     # Descriptor helpers (anonymous mmap, cache-coherent via ACP)
 
     def _bd_write(self, idx: int, field_off: int, value: int):
-        addr = self._bd_virt + idx * _BD_BYTES + field_off
-        ctypes.cast(addr, ctypes.POINTER(ctypes.c_uint32))[0] = value & 0xFFFFFFFF
+        off = idx * _BD_BYTES + field_off
+        self._bd_mem[off:off + 4] = struct.pack("<I", value & 0xFFFFFFFF)
 
     def _bd_read(self, idx: int, field_off: int) -> int:
-        addr = self._bd_virt + idx * _BD_BYTES + field_off
-        return ctypes.cast(addr, ctypes.POINTER(ctypes.c_uint32))[0]
+        off = idx * _BD_BYTES + field_off
+        return struct.unpack("<I", self._bd_mem[off:off + 4])[0]
 
     def _setup_bds(self):
         """Populate all buffer descriptors and chain them into a linear list."""
@@ -367,6 +382,16 @@ class DMAScatterGather:
         while time.monotonic() < deadline:
             if self._bd_read(self.n_buffers - 1, _BD_STATUS) & 0x80000000:
                 break
+            sr = self._read(_DMASR)
+            if sr & _Halted:
+                n_done = sum(
+                    1 for i in range(self.n_buffers)
+                    if self._bd_read(i, _BD_STATUS) & 0x80000000
+                )
+                raise RuntimeError(
+                    f"DMA halted mid-capture (DMASR={sr:#010x}). "
+                    f"{n_done}/{self.n_buffers} descriptors complete."
+                )
             time.sleep(0.001)
         else:
             n_done = sum(

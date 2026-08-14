@@ -1,0 +1,1035 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.1 (lin64) Build 2902540 Wed May 27 19:54:35 MDT 2020
+| Date         : Fri Aug 14 20:35:28 2026
+| Host         : francoborg running 64-bit Debian GNU/Linux 12 (bookworm)
+| Command      : report_drc -file mkid_bd_wrapper_drc_routed.rpt -pb mkid_bd_wrapper_drc_routed.pb -rpx mkid_bd_wrapper_drc_routed.rpx
+| Design       : mkid_bd_wrapper
+| Device       : xc7z010clg400-1
+| Speed File   : -1
+| Design State : Fully Routed
+---------------------------------------------------------------------------------------------------------------------------------------
+
+Report DRC
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: design_1
+      Design limits: <entire design considered>
+           Ruledeck: default
+             Max violations: <unlimited>
+             Violations found: 196
++-----------+----------+--------------------------+------------+
+| Rule      | Severity | Description              | Violations |
++-----------+----------+--------------------------+------------+
+| BUFC-1    | Warning  | Input Buffer Connections | 1          |
+| DPIP-1    | Warning  | Input pipelining         | 128        |
+| DPOP-2    | Warning  | MREG Output pipelining   | 64         |
+| RTSTAT-10 | Warning  | No routable loads        | 1          |
+| REQP-165  | Advisory | writefirst               | 1          |
+| REQP-181  | Advisory | writefirst               | 1          |
++-----------+----------+--------------------------+------------+
+
+2. REPORT DETAILS
+-----------------
+BUFC-1#1 Warning
+Input Buffer Connections  
+Input buffer mkid_bd_i/adc_intf_0/U0/ibufds_adc_clk has no loads. It is recommended to have an input buffer drive an internal load.
+Related violations: <none>
+
+DPIP-1#1 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#2 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#3 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__0 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#4 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__0 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#5 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__1 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#6 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__1 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__1/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#7 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__10 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__10/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#8 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__10 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__10/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#9 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__11 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__11/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#10 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__11 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__11/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#11 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__12 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__12/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#12 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__12 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__12/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#13 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__13 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__13/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#14 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__13 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__13/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#15 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__14 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__14/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#16 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__14 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__14/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#17 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__15 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__15/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#18 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__15 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__15/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#19 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__16 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__16/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#20 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__16 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__16/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#21 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__17 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__17/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#22 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__17 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__17/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#23 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__18 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__18/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#24 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__18 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__18/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#25 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__19 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__19/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#26 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__19 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__19/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#27 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__2 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#28 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__2 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__2/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#29 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__20 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__20/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#30 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__20 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__20/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#31 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__21 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__21/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#32 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__21 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__21/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#33 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__22 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__22/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#34 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__22 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__22/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#35 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__23 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__23/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#36 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__23 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__23/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#37 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__24 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__24/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#38 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__24 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__24/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#39 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__25 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__25/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#40 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__25 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__25/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#41 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__26 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__26/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#42 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__26 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__26/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#43 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__27 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__27/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#44 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__27 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__27/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#45 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__28 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__28/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#46 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__28 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__28/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#47 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__29 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__29/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#48 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__29 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__29/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#49 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__3 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__3/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#50 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__3 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__3/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#51 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__30 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__30/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#52 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__30 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__30/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#53 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__31 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__31/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#54 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__31 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__31/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#55 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__32 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__32/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#56 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__32 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__32/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#57 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__33 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__33/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#58 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__33 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__33/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#59 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__34 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__34/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#60 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__34 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__34/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#61 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__35 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__35/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#62 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__35 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__35/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#63 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__36 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__36/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#64 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__36 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__36/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#65 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__37 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__37/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#66 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__37 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__37/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#67 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__38 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__38/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#68 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__38 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__38/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#69 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__39 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__39/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#70 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__39 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__39/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#71 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__4 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__4/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#72 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__4 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__4/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#73 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__40 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__40/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#74 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__40 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__40/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#75 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__41 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__41/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#76 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__41 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__41/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#77 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__42 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__42/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#78 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__42 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__42/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#79 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__43 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__43/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#80 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__43 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__43/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#81 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__44 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__44/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#82 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__44 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__44/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#83 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__45 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__45/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#84 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__45 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__45/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#85 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__46 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__46/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#86 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__46 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__46/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#87 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__47 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__47/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#88 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__47 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__47/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#89 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__48 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__48/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#90 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__48 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__48/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#91 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__49 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__49/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#92 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__49 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__49/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#93 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__5 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__5/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#94 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__5 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__5/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#95 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__50 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__50/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#96 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__50 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__50/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#97 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__51 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__51/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#98 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__51 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__51/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#99 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__52 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__52/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#100 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__52 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__52/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#101 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__53 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__53/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#102 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__53 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__53/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#103 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__54 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__54/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#104 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__54 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__54/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#105 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__55 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__55/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#106 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__55 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__55/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#107 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__56 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__56/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#108 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__56 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__56/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#109 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__57 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__57/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#110 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__57 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__57/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#111 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__58 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__58/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#112 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__58 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__58/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#113 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__59 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__59/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#114 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__59 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__59/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#115 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__6 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__6/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#116 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__6 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__6/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#117 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__60 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__60/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#118 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__60 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__60/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#119 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__61 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__61/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#120 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__61 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__61/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#121 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__62 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__62/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#122 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__62 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__62/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#123 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__7 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__7/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#124 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__7 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__7/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#125 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__8 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__8/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#126 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__8 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__8/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#127 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__9 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__9/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#128 Warning
+Input pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__9 input mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__9/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPOP-2#1 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#2 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__0 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#3 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__1 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__1/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#4 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__10 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__10/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#5 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__11 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__11/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#6 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__12 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__12/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#7 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__13 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__13/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#8 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__14 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__14/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#9 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__15 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__15/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#10 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__16 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__16/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#11 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__17 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__17/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#12 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__18 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__18/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#13 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__19 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__19/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#14 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__2 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__2/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#15 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__20 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__20/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#16 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__21 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__21/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#17 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__22 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__22/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#18 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__23 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__23/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#19 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__24 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__24/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#20 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__25 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__25/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#21 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__26 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__26/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#22 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__27 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__27/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#23 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__28 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__28/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#24 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__29 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__29/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#25 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__3 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__3/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#26 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__30 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__30/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#27 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__31 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__31/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#28 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__32 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__32/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#29 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__33 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__33/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#30 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__34 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__34/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#31 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__35 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__35/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#32 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__36 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__36/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#33 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__37 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__37/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#34 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__38 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__38/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#35 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__39 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__39/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#36 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__4 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__4/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#37 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__40 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__40/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#38 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__41 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__41/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#39 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__42 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__42/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#40 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__43 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__43/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#41 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__44 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__44/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#42 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__45 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__45/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#43 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__46 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__46/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#44 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__47 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__47/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#45 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__48 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__48/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#46 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__49 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__49/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#47 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__5 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__5/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#48 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__50 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__50/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#49 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__51 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__51/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#50 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__52 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__52/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#51 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__53 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__53/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#52 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__54 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__54/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#53 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__55 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__55/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#54 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__56 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__56/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#55 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__57 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__57/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#56 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__58 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__58/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#57 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__59 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__59/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#58 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__6 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__6/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#59 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__60 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__60/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#60 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__61 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__61/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#61 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__62 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__62/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#62 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__7 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__7/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#63 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__8 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__8/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#64 Warning
+MREG Output pipelining  
+DSP mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__9 multiplier stage mkid_bd_i/demod_axi_0/U0/u/u_demod/p_0_out__9/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+RTSTAT-10#1 Warning
+No routable loads  
+20 net(s) have no routable loads. The problem bus(es) and/or net(s) are mkid_bd_i/axi_smc/inst/m00_nodes/m00_ar_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/s00_nodes/s00_r_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m00_nodes/m00_w_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m02_nodes/m02_w_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m00_nodes/m00_aw_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/s00_nodes/s00_b_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m01_nodes/m01_b_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/s00_nodes/s00_aw_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m00_nodes/m00_b_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/s00_nodes/s00_ar_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m01_nodes/m01_ar_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m01_nodes/m01_w_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m02_nodes/m02_r_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m02_nodes/m02_b_node/inst/mi_handler_m_sc_areset_pipe,
+mkid_bd_i/axi_smc/inst/m01_nodes/m01_r_node/inst/mi_handler_m_sc_areset_pipe (the first 15 of 20 listed).
+Related violations: <none>
+
+REQP-165#1 Advisory
+writefirst  
+Synchronous clocking is detected for BRAM (mkid_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_1) in SDP mode with WRITE_FIRST write-mode. This is the preferred mode for best power characteristics, however it may exhibit address collisions if the same address appears on both read and write ports resulting in unknown or corrupted read data. It is suggested to confirm via simulation that an address collision never occurs and if so it is suggested to try and avoid this situation. If address collisions cannot be avoided, the write-mode may be set to READ_FIRST which guarantees that the read data is the prior contents of the memory at the cost of additional power in the design. See the FPGA Memory Resources User Guide for additional information.
+Related violations: <none>
+
+REQP-181#1 Advisory
+writefirst  
+Synchronous clocking is detected for BRAM (mkid_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0) in SDP mode with WRITE_FIRST write-mode. This is the preferred mode for best power characteristics, however it may exhibit address collisions if the same address appears on both read and write ports resulting in unknown or corrupted read data. It is suggested to confirm via simulation that an address collision never occurs and if so it is suggested to try and avoid this situation. If address collisions cannot be avoided, the write-mode may be set to READ_FIRST which guarantees that the read data is the prior contents of the memory at the cost of additional power in the design. See the FPGA Memory Resources User Guide for additional information.
+Related violations: <none>
+
+

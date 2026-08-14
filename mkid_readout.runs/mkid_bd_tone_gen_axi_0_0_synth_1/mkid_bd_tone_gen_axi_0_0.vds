@@ -1,0 +1,308 @@
+#-----------------------------------------------------------
+# Vivado v2020.1 (64-bit)
+# SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
+# IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
+# Start of session at: Fri Aug 14 20:31:06 2026
+# Process ID: 729516
+# Current directory: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1
+# Command line: vivado -log mkid_bd_tone_gen_axi_0_0.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source mkid_bd_tone_gen_axi_0_0.tcl
+# Log file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/mkid_bd_tone_gen_axi_0_0.vds
+# Journal file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/vivado.jou
+#-----------------------------------------------------------
+source mkid_bd_tone_gen_axi_0_0.tcl -notrace
+Command: synth_design -top mkid_bd_tone_gen_axi_0_0 -part xc7z010clg400-1 -mode out_of_context
+Starting synth_design
+WARNING: [IP_Flow 19-3571] IP 'mkid_bd_tone_gen_axi_0_0' is restricted:
+* Module reference is stale and needs refreshing.
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z010'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z010'
+INFO: [Device 21-403] Loading part xc7z010clg400-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 729890
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:07 . Memory (MB): peak = 2086.375 ; gain = 0.000 ; free physical = 1304 ; free virtual = 3983
+---------------------------------------------------------------------------------
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_tone_gen_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/synth/mkid_bd_tone_gen_axi_0_0.vhd:84]
+	Parameter N_TONES bound to: 16 - type: integer 
+	Parameter OUT_BITS bound to: 14 - type: integer 
+INFO: [Synth 8-3491] module 'tone_gen_axi_wrap' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_gen_axi_wrap.v:6' bound to instance 'U0' of component 'tone_gen_axi_wrap' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/synth/mkid_bd_tone_gen_axi_0_0.vhd:154]
+INFO: [Synth 8-6157] synthesizing module 'tone_gen_axi_wrap' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_gen_axi_wrap.v:6]
+	Parameter N_TONES bound to: 16 - type: integer 
+	Parameter OUT_BITS bound to: 14 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'tone_gen_axi' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_gen_axi.sv:7]
+	Parameter N_TONES bound to: 16 - type: integer 
+	Parameter OUT_BITS bound to: 14 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'tone_generator' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_generator.sv:20]
+	Parameter N_TONES bound to: 16 - type: integer 
+	Parameter OUT_BITS bound to: 14 - type: integer 
+	Parameter DDS_W bound to: 32'sb00000000000000000000000000001110 
+	Parameter ACC_W bound to: 32'sb00000000000000000000000000010010 
+INFO: [Synth 8-638] synthesizing module 'dds_tone' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:69]
+WARNING: [Synth 8-5640] Port 'debug_axi_pinc_in' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+WARNING: [Synth 8-5640] Port 'debug_axi_poff_in' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+WARNING: [Synth 8-5640] Port 'debug_axi_resync_in' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+WARNING: [Synth 8-5640] Port 'debug_axi_chan_in' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+WARNING: [Synth 8-5640] Port 'debug_core_nd' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+WARNING: [Synth 8-5640] Port 'debug_phase' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+WARNING: [Synth 8-5640] Port 'debug_phase_nd' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:72]
+	Parameter C_XDEVICEFAMILY bound to: zynq - type: string 
+	Parameter C_MODE_OF_OPERATION bound to: 0 - type: integer 
+	Parameter C_MODULUS bound to: 9 - type: integer 
+	Parameter C_ACCUMULATOR_WIDTH bound to: 32 - type: integer 
+	Parameter C_CHANNELS bound to: 1 - type: integer 
+	Parameter C_HAS_PHASE_OUT bound to: 0 - type: integer 
+	Parameter C_HAS_PHASEGEN bound to: 1 - type: integer 
+	Parameter C_HAS_SINCOS bound to: 1 - type: integer 
+	Parameter C_LATENCY bound to: 8 - type: integer 
+	Parameter C_MEM_TYPE bound to: 1 - type: integer 
+	Parameter C_NEGATIVE_COSINE bound to: 0 - type: integer 
+	Parameter C_NEGATIVE_SINE bound to: 0 - type: integer 
+	Parameter C_NOISE_SHAPING bound to: 1 - type: integer 
+	Parameter C_OUTPUTS_REQUIRED bound to: 2 - type: integer 
+	Parameter C_OUTPUT_FORM bound to: 0 - type: integer 
+	Parameter C_OUTPUT_WIDTH bound to: 14 - type: integer 
+	Parameter C_PHASE_ANGLE_WIDTH bound to: 12 - type: integer 
+	Parameter C_PHASE_INCREMENT bound to: 1 - type: integer 
+	Parameter C_PHASE_INCREMENT_VALUE bound to: 1101000110110111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 - type: string 
+	Parameter C_RESYNC bound to: 0 - type: integer 
+	Parameter C_PHASE_OFFSET bound to: 0 - type: integer 
+	Parameter C_PHASE_OFFSET_VALUE bound to: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 - type: string 
+	Parameter C_OPTIMISE_GOAL bound to: 0 - type: integer 
+	Parameter C_USE_DSP48 bound to: 0 - type: integer 
+	Parameter C_POR_MODE bound to: 0 - type: integer 
+	Parameter C_AMPLITUDE bound to: 0 - type: integer 
+	Parameter C_HAS_ACLKEN bound to: 0 - type: integer 
+	Parameter C_HAS_ARESETN bound to: 0 - type: integer 
+	Parameter C_HAS_TLAST bound to: 0 - type: integer 
+	Parameter C_HAS_TREADY bound to: 0 - type: integer 
+	Parameter C_HAS_S_PHASE bound to: 0 - type: integer 
+	Parameter C_S_PHASE_TDATA_WIDTH bound to: 1 - type: integer 
+	Parameter C_S_PHASE_HAS_TUSER bound to: 0 - type: integer 
+	Parameter C_S_PHASE_TUSER_WIDTH bound to: 1 - type: integer 
+	Parameter C_HAS_S_CONFIG bound to: 1 - type: integer 
+	Parameter C_S_CONFIG_SYNC_MODE bound to: 0 - type: integer 
+	Parameter C_S_CONFIG_TDATA_WIDTH bound to: 32 - type: integer 
+	Parameter C_HAS_M_DATA bound to: 1 - type: integer 
+	Parameter C_M_DATA_TDATA_WIDTH bound to: 32 - type: integer 
+	Parameter C_M_DATA_HAS_TUSER bound to: 0 - type: integer 
+	Parameter C_M_DATA_TUSER_WIDTH bound to: 1 - type: integer 
+	Parameter C_HAS_M_PHASE bound to: 0 - type: integer 
+	Parameter C_M_PHASE_TDATA_WIDTH bound to: 1 - type: integer 
+	Parameter C_M_PHASE_HAS_TUSER bound to: 0 - type: integer 
+	Parameter C_M_PHASE_TUSER_WIDTH bound to: 1 - type: integer 
+	Parameter C_DEBUG_INTERFACE bound to: 0 - type: integer 
+	Parameter C_CHAN_WIDTH bound to: 1 - type: integer 
+INFO: [Synth 8-3491] module 'dds_compiler_v6_0_20' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/hdl/dds_compiler_v6_0_vh_rfs.vhd:47308' bound to instance 'U0' of component 'dds_compiler_v6_0_20' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:174]
+INFO: [Synth 8-256] done synthesizing module 'dds_tone' (10#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/ip/dds_tone/synth/dds_tone.vhd:69]
+INFO: [Synth 8-6155] done synthesizing module 'tone_generator' (11#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_generator.sv:20]
+INFO: [Synth 8-6155] done synthesizing module 'tone_gen_axi' (12#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_gen_axi.sv:7]
+INFO: [Synth 8-6155] done synthesizing module 'tone_gen_axi_wrap' (13#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_gen_axi_wrap.v:6]
+INFO: [Synth 8-256] done synthesizing module 'mkid_bd_tone_gen_axi_0_0' (14#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/synth/mkid_bd_tone_gen_axi_0_0.vhd:84]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:06 ; elapsed = 00:00:13 . Memory (MB): peak = 2086.375 ; gain = 0.000 ; free physical = 1274 ; free virtual = 3962
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:06 ; elapsed = 00:00:13 . Memory (MB): peak = 2086.375 ; gain = 0.000 ; free physical = 1214 ; free virtual = 3901
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:06 ; elapsed = 00:00:13 . Memory (MB): peak = 2086.375 ; gain = 0.000 ; free physical = 1214 ; free virtual = 3901
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.10 ; elapsed = 00:00:00.10 . Memory (MB): peak = 2086.375 ; gain = 0.000 ; free physical = 1252 ; free virtual = 3941
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/mkid_bd_tone_gen_axi_0_0_ooc.xdc] for cell 'U0'
+Finished Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/mkid_bd_tone_gen_axi_0_0_ooc.xdc] for cell 'U0'
+Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/dont_touch.xdc]
+Finished Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/dont_touch.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2202.242 ; gain = 0.000 ; free physical = 1119 ; free virtual = 3808
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.16 ; elapsed = 00:00:00.09 . Memory (MB): peak = 2202.242 ; gain = 0.000 ; free physical = 1119 ; free virtual = 3807
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:11 ; elapsed = 00:00:20 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 1280 ; free virtual = 3972
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z010clg400-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:11 ; elapsed = 00:00:20 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 1279 ; free virtual = 3971
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+Applied set_property DONT_TOUCH = true for U0. (constraint file  /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/dont_touch.xdc, line 12).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[0].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[10].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[11].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[12].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[13].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[14].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[15].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[1].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[2].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[3].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[4].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[5].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[6].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[7].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[8].u_dds . (constraint file  auto generated constraint, line ).
+Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[9].u_dds . (constraint file  auto generated constraint, line ).
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:11 ; elapsed = 00:00:20 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 1277 ; free virtual = 3969
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-6040] Register i_rtl.i_quarter_table.i_has_sin.i_addr_mod_stage1.mod_sin_addr_reg driving address of a ROM cannot be packed in BRAM/URAM because of presence of initial value.
+WARNING: [Synth 8-6040] Register i_rtl.i_quarter_table.i_has_cos.i_addr_mod_stage1.mod_cos_addr_reg driving address of a ROM cannot be packed in BRAM/URAM because of presence of initial value.
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:11 ; elapsed = 00:00:21 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 1282 ; free virtual = 3971
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 80 (col length:40)
+BRAMs: 120 (col length: RAMB18 40 RAMB36 20)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:14 ; elapsed = 00:00:24 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2811 ; free virtual = 5519
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:17 ; elapsed = 00:00:28 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2707 ; free virtual = 5416
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:18 ; elapsed = 00:00:29 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2681 ; free virtual = 5389
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:20 ; elapsed = 00:00:32 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2707 ; free virtual = 5416
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:22 ; elapsed = 00:00:34 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2700 ; free virtual = 5409
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:22 ; elapsed = 00:00:34 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2700 ; free virtual = 5409
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2700 ; free virtual = 5409
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2700 ; free virtual = 5409
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2702 ; free virtual = 5411
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2704 ; free virtual = 5413
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+---------+------+
+|      |Cell     |Count |
++------+---------+------+
+|1     |CARRY4   |   374|
+|2     |LUT1     |    19|
+|3     |LUT2     |  1999|
+|4     |LUT3     |   256|
+|5     |LUT4     |   393|
+|6     |LUT5     |   100|
+|7     |LUT6     |   320|
+|8     |MUXF7    |    48|
+|9     |RAMB18E1 |    16|
+|10    |SRL16E   |    48|
+|11    |FDCE     |  1089|
+|12    |FDPE     |     3|
+|13    |FDRE     |  3808|
++------+---------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2704 ; free virtual = 5413
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 2 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:20 ; elapsed = 00:00:33 . Memory (MB): peak = 2202.242 ; gain = 0.000 ; free physical = 2765 ; free virtual = 5474
+Synthesis Optimization Complete : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2765 ; free virtual = 5474
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.08 . Memory (MB): peak = 2202.242 ; gain = 0.000 ; free physical = 2771 ; free virtual = 5480
+INFO: [Netlist 29-17] Analyzing 438 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2202.242 ; gain = 0.000 ; free physical = 2694 ; free virtual = 5403
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+INFO: [Common 17-83] Releasing license: Synthesis
+26 Infos, 10 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:30 ; elapsed = 00:00:42 . Memory (MB): peak = 2202.242 ; gain = 115.867 ; free physical = 2768 ; free virtual = 5478
+INFO: [Common 17-1381] The checkpoint '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/mkid_bd_tone_gen_axi_0_0.dcp' has been generated.
+WARNING: [Common 17-576] 'use_project_ipc' is deprecated. This option is deprecated and no longer used.
+INFO: [Coretcl 2-1174] Renamed 419 cell refs.
+INFO: [Common 17-1381] The checkpoint '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/mkid_bd_tone_gen_axi_0_0.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file mkid_bd_tone_gen_axi_0_0_utilization_synth.rpt -pb mkid_bd_tone_gen_axi_0_0_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Fri Aug 14 20:31:59 2026...
