@@ -215,15 +215,25 @@ module demod_axi #(
     // Counter layout: tx_cnt[4]=0 → I channel, tx_cnt[4]=1 → Q channel.
     //                 tx_cnt[3:0] = tone index (0..15).
     //
-    // Safety: result_valid fires every acc_len ≥ 1000 cycles; sending 32 flits
-    // at 125 MHz takes at most 32 cycles (assuming DMA accepts promptly via its
-    // internal FIFO).  If the DMA stalls longer than acc_len cycles the next
-    // packet is lost — visible as a gap in the output stream.
+    // When result_valid fires all 16 I and Q values are latched into i_snap /
+    // q_snap.  The serializer then reads exclusively from these local copies.
+    // This prevents two classes of corruption:
+    //   1. If TREADY=0 for longer than acc_len cycles, demod_core updates
+    //      i_result/q_result for the next window mid-serialization; without
+    //      snapshots the remaining flits would carry data from the wrong window.
+    //   2. Reading i_result/q_result through the cross-module MUX+array-index
+    //      combinatorial path exceeded the 8 ns budget at elevated FPGA
+    //      temperature, causing the entire I or Q block to latch as zero.
+    //      The snapshot hop is a plain FF→FF path that comfortably meets timing.
 
     logic [4:0]  tx_cnt;
     logic [4:0]  tx_next;
     logic        tx_busy;
+    logic        snap_ready;    // flag: snapshots are fresh and ready to send
     logic [15:0] pkt_cnt;   // counts completed packets within the current DMA transfer
+
+    logic signed [31:0] i_snap [N_TONES];
+    logic signed [31:0] q_snap [N_TONES];
 
     assign tx_next = tx_cnt + 1'b1;
 
@@ -232,28 +242,53 @@ module demod_axi #(
             tx_busy       <= 1'b0;
             tx_cnt        <= '0;
             pkt_cnt       <= '0;
+            snap_ready    <= 1'b0;
             m_axis_tvalid <= 1'b0;
             m_axis_tdata  <= '0;
             m_axis_tlast  <= 1'b0;
+            for (int k = 0; k < N_TONES; k++) begin
+                i_snap[k] <= '0;
+                q_snap[k] <= '0;
+            end
         end else if (!stream_en) begin
             // Abort any in-flight packet when stream gate closes so the next
             // DMA arm always sees a clean serializer (tx_busy=0, TVALID=0).
             tx_busy       <= 1'b0;
             tx_cnt        <= '0;
             pkt_cnt       <= '0;
+            snap_ready    <= 1'b0;
             m_axis_tvalid <= 1'b0;
             m_axis_tlast  <= 1'b0;
         end else if (!tx_busy) begin
             // stream_en=1 guaranteed here; no need to re-check it.
             if (result_valid) begin
+                // Snapshot all tones atomically so the serializer is
+                // decoupled from demod_core's live wires for the rest
+                // of the packet. This includes tone 0 to avoid the timing
+                // budget issues on the cross-module MUX+array-index path.
+                for (int k = 0; k < N_TONES; k++) begin
+                    i_snap[k] <= 32'(i_result[k]);
+                    q_snap[k] <= 32'(q_result[k]);
+                end
                 tx_busy       <= 1'b1;
                 tx_cnt        <= '0;
+                snap_ready    <= 1'b0;
                 m_axis_tvalid <= 1'b1;
-                m_axis_tdata  <= 32'(i_result[0]);
+                // Placeholder; will be updated on next cycle when TREADY and
+                // snapshots have been latched.
+                m_axis_tdata  <= '0;
                 m_axis_tlast  <= 1'b0;
             end
         end else if (m_axis_tready) begin
-            if (tx_cnt == 5'd31) begin
+            // On the first cycle after result_valid, send i_snap[0] from the
+            // freshly-captured snapshot instead of reading the combinatorial
+            // i_result path (which has timing issues).  This adds one flit of
+            // latency but ensures all 32 flits come from the stable snapshot.
+            if (!snap_ready) begin
+                snap_ready   <= 1'b1;
+                // First flit from snapshot (now valid after result_valid latched it)
+                m_axis_tdata <= 32'(i_snap[0]);
+            end else if (tx_cnt == 5'd31) begin
                 // Last flit of this packet accepted.
                 // Always release the bus and wait for the next result_valid.
                 // TLAST was already on the wire for the n_pkt-th packet;
@@ -268,8 +303,8 @@ module demod_axi #(
                 pkt_cnt       <= (pkt_cnt == n_pkt - 1) ? '0 : pkt_cnt + 1'b1;
             end else begin
                 tx_cnt       <= tx_next;
-                m_axis_tdata <= tx_next[4] ? 32'(q_result[tx_next[3:0]])
-                                           : 32'(i_result[tx_next[3:0]]);
+                m_axis_tdata <= tx_next[4] ? q_snap[tx_next[3:0]]
+                                           : i_snap[tx_next[3:0]];
                 // Assert TLAST only on the last flit of the last requested packet.
                 m_axis_tlast <= (tx_next == 5'd31) && (pkt_cnt == n_pkt - 1);
             end

@@ -29,7 +29,7 @@ set_property -dict [list \
     CONFIG.Phase_Width       {32}                               \
     CONFIG.Output_Width      {14}                               \
     CONFIG.Output_Selection  {Sine_and_Cosine}                  \
-    CONFIG.Noise_Shaping     {Phase_Dithering}                  \
+    CONFIG.Noise_Shaping     {None}                             \
     CONFIG.Has_Phase_Out     {false}                            \
     CONFIG.S_CONFIG_Sync_Mode {Vector}                          \
     CONFIG.M_DATA_Has_TUSER  {Not_Required}                     \

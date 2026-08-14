@@ -31,10 +31,11 @@ Adding component instance block -- xilinx.com:ip:clk_wiz:6.0 - clk_dac
 Adding component instance block -- xilinx.com:ip:xlconstant:1.1 - const_gnd
 Adding component instance block -- xilinx.com:module_ref:dac_oddr:1.0 - dac_oddr_0
 Adding component instance block -- xilinx.com:ip:axi_dma:7.1 - axi_dma_0
-Adding component instance block -- xilinx.com:ip:smartconnect:1.0 - hp0_smc
+Adding component instance block -- xilinx.com:ip:smartconnect:1.0 - acp_smc
 WARNING: [BD 41-1731] Type mismatch between connected pins: /ps7/FCLK_CLK0(clk) and /adc_intf_0/fclk(undef)
+Excluding slave segment /ps7/S_AXI_ACP/ACP_M_AXI_GP0 from address space /axi_dma_0/Data_S2MM.
 Successfully read diagram <mkid_bd> from BD file </home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/mkid_bd.bd>
-open_bd_design: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2228.426 ; gain = 107.094 ; free physical = 7278 ; free virtual = 12343
+open_bd_design: Time (s): cpu = 00:00:08 ; elapsed = 00:00:05 . Memory (MB): peak = 2380.500 ; gain = 259.168 ; free physical = 3626 ; free virtual = 9227
 # if {[llength [get_bd_designs -quiet $bd_name]] > 0} {
 #     puts "Removing existing block design '$bd_name'..."
 #     catch {close_bd_design $bd_name}
@@ -80,10 +81,7 @@ WARNING: [BD 41-176] The physical port 'S_AXI_GP3_wr_socket' specified in the po
 #     CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {125} \
 #     CONFIG.PCW_EN_CLK0_PORT             {1}   \
 #     CONFIG.PCW_EN_RST0_PORT             {1}   \
-#     CONFIG.PCW_USE_S_AXI_HP0            {1}   \
-#     CONFIG.PCW_S_AXI_HP0_DATA_WIDTH     {32}  \
-#     CONFIG.PCW_USE_FABRIC_INTERRUPT     {1}   \
-#     CONFIG.PCW_IRQ_F2P_INTR             {1}   \
+#     CONFIG.PCW_USE_S_AXI_ACP            {1}   \
 # ] [get_bd_cells ps7]
 WARNING: [BD 41-176] The physical port 'S_AXI_GP2_rd_socket' specified in the portmap, is not found on the block! 
 WARNING: [BD 41-176] The physical port 'S_AXI_GP2_wr_socket' specified in the portmap, is not found on the block! 
@@ -103,7 +101,7 @@ WARNING: [Boardtcl 53-1] No current board_part set.
 #     [get_bd_pins ps7/M_AXI_GP0_ACLK]
 # connect_bd_net \
 #     [get_bd_pins ps7/FCLK_CLK0] \
-#     [get_bd_pins ps7/S_AXI_HP0_ACLK]
+#     [get_bd_pins ps7/S_AXI_ACP_ACLK]
 # create_bd_cell -type ip \
 #     -vlnv xilinx.com:ip:proc_sys_reset:5.0 \
 #     rst_125M
@@ -243,8 +241,11 @@ WARNING: [IP_Flow 19-3374] An attempt to modify the value of disabled parameter 
 #     CONFIG.c_include_s2mm            {1}  \
 #     CONFIG.c_include_sg              {0}  \
 #     CONFIG.c_s2mm_burst_size         {16} \
-#     CONFIG.c_m_axi_s2mm_data_width   {32} \
+#     CONFIG.c_m_axi_s2mm_data_width   {64} \
+#     CONFIG.c_s2mm_tdata_width        {32} \
+#     CONFIG.c_sg_length_width         {23} \
 # ] [get_bd_cells axi_dma_0]
+CRITICAL WARNING: [BD 41-1276] Cannot set the parameter c_s2mm_tdata_width on /axi_dma_0. Parameter does not exist
 # connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/s_axi_lite_aclk]
 # connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins axi_dma_0/m_axi_s2mm_aclk]
 # set s2mm_axis_clk [get_bd_pins -quiet axi_dma_0/s_axis_s2mm_aclk]
@@ -257,29 +258,29 @@ WARNING: [IP_Flow 19-3374] An attempt to modify the value of disabled parameter 
 # connect_bd_intf_net \
 #     [get_bd_intf_pins axi_smc/M02_AXI] \
 #     [get_bd_intf_pins axi_dma_0/S_AXI_LITE]
-# create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 hp0_smc
-# set_property CONFIG.NUM_SI {1} [get_bd_cells hp0_smc]
-# set_property CONFIG.NUM_MI {1} [get_bd_cells hp0_smc]
+# create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 acp_smc
+# set_property CONFIG.NUM_SI {1} [get_bd_cells acp_smc]
+# set_property CONFIG.NUM_MI {1} [get_bd_cells acp_smc]
 # connect_bd_net \
 #     [get_bd_pins ps7/FCLK_CLK0] \
-#     [get_bd_pins hp0_smc/aclk]
+#     [get_bd_pins acp_smc/aclk]
 # connect_bd_net \
 #     [get_bd_pins rst_125M/peripheral_aresetn] \
-#     [get_bd_pins hp0_smc/aresetn]
+#     [get_bd_pins acp_smc/aresetn]
 # connect_bd_intf_net \
 #     [get_bd_intf_pins axi_dma_0/M_AXI_S2MM] \
-#     [get_bd_intf_pins hp0_smc/S00_AXI]
+#     [get_bd_intf_pins acp_smc/S00_AXI]
 # connect_bd_intf_net \
-#     [get_bd_intf_pins hp0_smc/M00_AXI] \
-#     [get_bd_intf_pins ps7/S_AXI_HP0]
+#     [get_bd_intf_pins acp_smc/M00_AXI] \
+#     [get_bd_intf_pins ps7/S_AXI_ACP]
 # connect_bd_intf_net \
 #     [get_bd_intf_pins demod_axi_0/m_axis] \
 #     [get_bd_intf_pins axi_dma_0/S_AXIS_S2MM]
-# connect_bd_net \
-#     [get_bd_pins axi_dma_0/s2mm_introut] \
-#     [get_bd_pins ps7/IRQ_F2P]
 # assign_bd_address
-Slave segment '/ps7/S_AXI_HP0/HP0_DDR_LOWOCM' is being assigned into address space '/axi_dma_0/Data_S2MM' at <0x0000_0000 [ 512M ]>.
+Slave segment '/ps7/S_AXI_ACP/ACP_DDR_LOWOCM' is being assigned into address space '/axi_dma_0/Data_S2MM' at <0x0000_0000 [ 512M ]>.
+Slave segment '/ps7/S_AXI_ACP/ACP_M_AXI_GP0' is being assigned into address space '/axi_dma_0/Data_S2MM' at <0x4000_0000 [ 1G ]>.
+INFO: [BD 41-1051] The usage register of slave segment /ps7/S_AXI_ACP/ACP_M_AXI_GP0 does not match the usage memory of address space /axi_dma_0/Data_S2MM and will be excluded. Use the include_bd_addr_seg command to override this precaution and make the slave segment visible within this address space.
+Excluding slave segment /ps7/S_AXI_ACP/ACP_M_AXI_GP0 from address space /axi_dma_0/Data_S2MM.
 Slave segment '/axi_dma_0/S_AXI_LITE/Reg' is being assigned into address space '/ps7/Data' at <0x4040_0000 [ 64K ]>.
 Slave segment '/demod_axi_0/s_axi/reg0' is being assigned into address space '/ps7/Data' at <0x43C0_0000 [ 64K ]>.
 Slave segment '/tone_gen_axi_0/s_axi/reg0' is being assigned into address space '/ps7/Data' at <0x43C1_0000 [ 64K ]>.
@@ -314,6 +315,7 @@ Assigned demod_axi_0    → 0x43C10000  (4 KB)
 # } else { puts "WARNING: axi_dma_0 address segment not found." }
 Assigned axi_dma_0      → 0x43C20000  (4 KB)
 # validate_bd_design
+WARNING: [BD 41-702] Propagation TCL tries to overwrite USER strength parameter C_M_AXI_S2MM_DATA_WIDTH(64) on '/axi_dma_0' with propagated value(32). Command ignored
 WARNING: [BD 41-176] The physical port 'S_AXI_GP2_rd_socket' specified in the portmap, is not found on the block! 
 WARNING: [BD 41-176] The physical port 'S_AXI_GP2_wr_socket' specified in the portmap, is not found on the block! 
 WARNING: [BD 41-176] The physical port 'S_AXI_GP3_rd_socket' specified in the portmap, is not found on the block! 
@@ -323,6 +325,8 @@ WARNING: [BD 41-721] Attempt to set value '0' on disabled parameter 'HAS_LOCK' o
 WARNING: [BD 41-721] Attempt to set value '0' on disabled parameter 'HAS_LOCK' of cell '/m01_exit_pipeline/m01_exit' is ignored
 WARNING: [BD 41-721] Attempt to set value '0' on disabled parameter 'HAS_LOCK' of cell '/m02_exit_pipeline/m02_exit' is ignored
 INFO: [xilinx.com:ip:clk_wiz:6.0-1] /clk_dac clk_wiz propagate
+WARNING: [BD 41-237] Bus Interface property AWUSER_WIDTH does not match between /ps7/S_AXI_ACP(5) and /acp_smc/M00_AXI(0)
+WARNING: [BD 41-237] Bus Interface property ARUSER_WIDTH does not match between /ps7/S_AXI_ACP(5) and /acp_smc/M00_AXI(0)
 WARNING: [BD 41-927] Following properties on pin /tone_gen_axi_0/s_axi_aclk have been updated from connected ip, but BD cell '/tone_gen_axi_0' does not accept parameter changes, so they may not be synchronized with cell properties:
 	FREQ_HZ = 125000000 
 Please resolve any mismatches by directly setting properties on BD cell </tone_gen_axi_0> to completely resolve these warnings.
@@ -369,8 +373,8 @@ Done. Block design summary:
   axi_dma_0    base addr  = 0x43C20000  (4 KB)    — DMA control (S2MM)
 # puts "  AXI GP0 data width      = 32 bit"
   AXI GP0 data width      = 32 bit
-# puts "  AXI HP0                 = DMA write path to DDR (AXI4→AXI3 via hp0_smc)"
-  AXI HP0                 = DMA write path to DDR (AXI4→AXI3 via hp0_smc)
+# puts "  AXI ACP                 = DMA write path to DDR (AXI4→AXI3/64b via acp_smc, SCU path)"
+  AXI ACP                 = DMA write path to DDR (AXI4→AXI3/64b via acp_smc, SCU path)
 # puts "  IRQ_F2P\[0\]              = s2mm_introut (DMA transfer complete)"
   IRQ_F2P[0]              = s2mm_introut (DMA transfer complete)
 # puts "  DMA packet              = 128 bytes: I\[0..15\] + Q\[0..15\], one per acc_len window"
@@ -383,4 +387,4 @@ Done. Block design summary:
   ADC ports               : adc_clk_p/n, adc_dat_a[13:0], adc_dat_b[13:0]
 # puts "                            adc_clk_o\[1:0\], adc_cdcs_o"
                             adc_clk_o[1:0], adc_cdcs_o
-INFO: [Common 17-206] Exiting Vivado at Tue Aug  4 15:01:39 2026...
+INFO: [Common 17-206] Exiting Vivado at Thu Aug  6 12:49:17 2026...

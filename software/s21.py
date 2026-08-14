@@ -250,6 +250,8 @@ def cmd_timestream(args):
         finally:
             r.rx.stream_enable(False)
 
+        sg.status()
+
     # data shape: (n_total, 2, 16) — truncate to requested n
     data = data[:n]
     I = data[:, 0, :len(freqs)].astype(float)
@@ -358,8 +360,8 @@ if __name__ == "__main__":
                    help="Total samples to capture (default: 10000)")
     p.add_argument("--acc-len",      type=int,  default=10_000, metavar="N",
                    help="Accumulation length in samples (default: 10000)")
-    p.add_argument("--pkts-per-buf", type=int,  default=1024, metavar="N",
-                   help="Packets per DMA buffer / TLAST period (default: 1024, ≈128 KiB)")
+    p.add_argument("--pkts-per-buf", type=int,  default=32, metavar="N",
+                   help="Packets per DMA buffer / TLAST period (default: 32, = 4 KiB = 1 page)")
     p.add_argument("--out",          type=str,  default="s21_timestream.npz",
                    help="Output .npz filename (default: s21_timestream.npz)")
 

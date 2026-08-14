@@ -47,7 +47,6 @@ module tone_generator #(
                 .aclk                 (clk),
                 .s_axis_config_tvalid (1'b1),
                 .s_axis_config_tdata  (phase_inc[k]),
-                .m_axis_data_tvalid   (),
                 .m_axis_data_tdata    (dds_data[k])
             );
         end
