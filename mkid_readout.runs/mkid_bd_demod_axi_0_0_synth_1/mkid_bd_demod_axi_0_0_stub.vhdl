@@ -1,7 +1,7 @@
 -- Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2020.1 (lin64) Build 2902540 Wed May 27 19:54:35 MDT 2020
--- Date        : Fri Aug 14 15:57:55 2026
+-- Date        : Fri Aug 14 17:36:06 2026
 -- Host        : francoborg running 64-bit Debian GNU/Linux 12 (bookworm)
 -- Command     : write_vhdl -force -mode synth_stub -rename_top decalper_eb_ot_sdeen_pot_pi_dehcac_xnilix -prefix
 --               decalper_eb_ot_sdeen_pot_pi_dehcac_xnilix_ mkid_bd_demod_axi_0_0_stub.vhdl

@@ -2,8 +2,8 @@
 # Vivado v2020.1 (64-bit)
 # SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
 # IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
-# Start of session at: Fri Aug 14 15:58:03 2026
-# Process ID: 186533
+# Start of session at: Fri Aug 14 17:36:14 2026
+# Process ID: 374846
 # Current directory: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1
 # Command line: vivado -log mkid_bd_wrapper.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source mkid_bd_wrapper.tcl
 # Log file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/mkid_bd_wrapper.vds
@@ -20,24 +20,24 @@ INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z010
 INFO: [Device 21-403] Loading part xc7z010clg400-1
 INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
 INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
-INFO: [Synth 8-7075] Helper process launched with PID 186791
+INFO: [Synth 8-7075] Helper process launched with PID 375231
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:03 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1602 ; free virtual = 7957
+Starting RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:04 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3181 ; free virtual = 6228
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-638] synthesizing module 'mkid_bd_wrapper' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/hdl/mkid_bd_wrapper.vhd:51]
 INFO: [Synth 8-3491] module 'mkid_bd' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:14' bound to instance 'mkid_bd_i' of component 'mkid_bd' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/hdl/mkid_bd_wrapper.vhd:89]
 INFO: [Synth 8-638] synthesizing module 'mkid_bd' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:55]
-INFO: [Synth 8-3491] module 'mkid_bd_acp_smc_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_acp_smc_0_stub.vhdl:5' bound to instance 'acp_smc' of component 'mkid_bd_acp_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:909]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_acp_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_acp_smc_0_stub.vhdl:49]
-INFO: [Synth 8-3491] module 'mkid_bd_adc_intf_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_adc_intf_0_0_stub.vhdl:5' bound to instance 'adc_intf_0' of component 'mkid_bd_adc_intf_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:950]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_adc_intf_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_adc_intf_0_0_stub.vhdl:20]
+INFO: [Synth 8-3491] module 'mkid_bd_acp_smc_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_acp_smc_0_stub.vhdl:5' bound to instance 'acp_smc' of component 'mkid_bd_acp_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:909]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_acp_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_acp_smc_0_stub.vhdl:49]
+INFO: [Synth 8-3491] module 'mkid_bd_adc_intf_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_adc_intf_0_0_stub.vhdl:5' bound to instance 'adc_intf_0' of component 'mkid_bd_adc_intf_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:950]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_adc_intf_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_adc_intf_0_0_stub.vhdl:20]
 WARNING: [Synth 8-5640] Port 'axi_dma_tstvec' is missing in component declaration [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:392]
-INFO: [Synth 8-3491] module 'mkid_bd_axi_dma_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_axi_dma_0_0_stub.vhdl:5' bound to instance 'axi_dma_0' of component 'mkid_bd_axi_dma_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:962]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_axi_dma_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_axi_dma_0_0_stub.vhdl:84]
-INFO: [Synth 8-3491] module 'mkid_bd_axi_smc_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_axi_smc_0_stub.vhdl:5' bound to instance 'axi_smc' of component 'mkid_bd_axi_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1037]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_axi_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_axi_smc_0_stub.vhdl:108]
-INFO: [Synth 8-3491] module 'mkid_bd_clk_dac_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_clk_dac_0_stub.vhdl:5' bound to instance 'clk_dac' of component 'mkid_bd_clk_dac_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1137]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_clk_dac_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_clk_dac_0_stub.vhdl:16]
+INFO: [Synth 8-3491] module 'mkid_bd_axi_dma_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_axi_dma_0_0_stub.vhdl:5' bound to instance 'axi_dma_0' of component 'mkid_bd_axi_dma_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:962]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_axi_dma_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_axi_dma_0_0_stub.vhdl:84]
+INFO: [Synth 8-3491] module 'mkid_bd_axi_smc_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_axi_smc_0_stub.vhdl:5' bound to instance 'axi_smc' of component 'mkid_bd_axi_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1037]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_axi_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_axi_smc_0_stub.vhdl:108]
+INFO: [Synth 8-3491] module 'mkid_bd_clk_dac_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_clk_dac_0_stub.vhdl:5' bound to instance 'clk_dac' of component 'mkid_bd_clk_dac_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1137]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_clk_dac_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_clk_dac_0_stub.vhdl:16]
 INFO: [Synth 8-3491] module 'mkid_bd_const_gnd_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_const_gnd_0/synth/mkid_bd_const_gnd_0.v:57' bound to instance 'const_gnd' of component 'mkid_bd_const_gnd_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1145]
 INFO: [Synth 8-6157] synthesizing module 'mkid_bd_const_gnd_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_const_gnd_0/synth/mkid_bd_const_gnd_0.v:57]
 INFO: [Synth 8-6157] synthesizing module 'xlconstant_v1_1_7_xlconstant' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ipshared/fcfc/hdl/xlconstant_v1_1_vl_rfs.v:23]
@@ -45,33 +45,33 @@ INFO: [Synth 8-6157] synthesizing module 'xlconstant_v1_1_7_xlconstant' [/home/f
 	Parameter CONST_WIDTH bound to: 1 - type: integer 
 INFO: [Synth 8-6155] done synthesizing module 'xlconstant_v1_1_7_xlconstant' (1#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ipshared/fcfc/hdl/xlconstant_v1_1_vl_rfs.v:23]
 INFO: [Synth 8-6155] done synthesizing module 'mkid_bd_const_gnd_0' (2#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_const_gnd_0/synth/mkid_bd_const_gnd_0.v:57]
-INFO: [Synth 8-3491] module 'mkid_bd_dac_oddr_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_dac_oddr_0_0_stub.vhdl:5' bound to instance 'dac_oddr_0' of component 'mkid_bd_dac_oddr_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1149]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_dac_oddr_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_dac_oddr_0_0_stub.vhdl:22]
-INFO: [Synth 8-3491] module 'mkid_bd_demod_axi_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_demod_axi_0_0_stub.vhdl:5' bound to instance 'demod_axi_0' of component 'mkid_bd_demod_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1163]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_demod_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_demod_axi_0_0_stub.vhdl:39]
-INFO: [Synth 8-3491] module 'mkid_bd_ps7_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_ps7_0_stub.vhdl:5' bound to instance 'ps7' of component 'mkid_bd_ps7_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1194]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_ps7_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_ps7_0_stub.vhdl:159]
-INFO: [Synth 8-3491] module 'mkid_bd_rst_125M_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_rst_125M_0_stub.vhdl:5' bound to instance 'rst_125M' of component 'mkid_bd_rst_125M_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1345]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_rst_125M_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_rst_125M_0_stub.vhdl:21]
-INFO: [Synth 8-3491] module 'mkid_bd_sg_smc_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_sg_smc_0_stub.vhdl:5' bound to instance 'sg_smc' of component 'mkid_bd_sg_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1358]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_sg_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_sg_smc_0_stub.vhdl:79]
-INFO: [Synth 8-3491] module 'mkid_bd_tone_gen_axi_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_tone_gen_axi_0_0_stub.vhdl:5' bound to instance 'tone_gen_axi_0' of component 'mkid_bd_tone_gen_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1429]
-INFO: [Synth 8-638] synthesizing module 'mkid_bd_tone_gen_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-186533-francoborg/realtime/mkid_bd_tone_gen_axi_0_0_stub.vhdl:34]
+INFO: [Synth 8-3491] module 'mkid_bd_dac_oddr_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_dac_oddr_0_0_stub.vhdl:5' bound to instance 'dac_oddr_0' of component 'mkid_bd_dac_oddr_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1149]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_dac_oddr_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_dac_oddr_0_0_stub.vhdl:22]
+INFO: [Synth 8-3491] module 'mkid_bd_demod_axi_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_demod_axi_0_0_stub.vhdl:5' bound to instance 'demod_axi_0' of component 'mkid_bd_demod_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1163]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_demod_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_demod_axi_0_0_stub.vhdl:39]
+INFO: [Synth 8-3491] module 'mkid_bd_ps7_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_ps7_0_stub.vhdl:5' bound to instance 'ps7' of component 'mkid_bd_ps7_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1194]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_ps7_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_ps7_0_stub.vhdl:159]
+INFO: [Synth 8-3491] module 'mkid_bd_rst_125M_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_rst_125M_0_stub.vhdl:5' bound to instance 'rst_125M' of component 'mkid_bd_rst_125M_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1345]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_rst_125M_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_rst_125M_0_stub.vhdl:21]
+INFO: [Synth 8-3491] module 'mkid_bd_sg_smc_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_sg_smc_0_stub.vhdl:5' bound to instance 'sg_smc' of component 'mkid_bd_sg_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1358]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_sg_smc_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_sg_smc_0_stub.vhdl:79]
+INFO: [Synth 8-3491] module 'mkid_bd_tone_gen_axi_0_0' declared at '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_tone_gen_axi_0_0_stub.vhdl:5' bound to instance 'tone_gen_axi_0' of component 'mkid_bd_tone_gen_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:1429]
+INFO: [Synth 8-638] synthesizing module 'mkid_bd_tone_gen_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/.Xil/Vivado-374846-francoborg/realtime/mkid_bd_tone_gen_axi_0_0_stub.vhdl:34]
 INFO: [Synth 8-256] done synthesizing module 'mkid_bd' (3#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/synth/mkid_bd.vhd:55]
 INFO: [Synth 8-256] done synthesizing module 'mkid_bd_wrapper' (4#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/hdl/mkid_bd_wrapper.vhd:51]
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:04 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1573 ; free virtual = 7929
+Finished RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3133 ; free virtual = 6181
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1566 ; free virtual = 7921
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3134 ; free virtual = 6182
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1566 ; free virtual = 7921
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:03 ; elapsed = 00:00:05 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3134 ; free virtual = 6182
 ---------------------------------------------------------------------------------
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1559 ; free virtual = 7914
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3134 ; free virtual = 6182
 INFO: [Project 1-570] Preparing netlist for logic optimization
 
 Processing XDC Constraints
@@ -113,20 +113,20 @@ Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_r
 Finished Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/dont_touch.xdc]
 Completed Processing XDC Constraints
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1439 ; free virtual = 7794
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3035 ; free virtual = 6083
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1439 ; free virtual = 7794
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3035 ; free virtual = 6083
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1524 ; free virtual = 7880
+Finished Constraint Validation : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3075 ; free virtual = 6125
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
 ---------------------------------------------------------------------------------
 Loading part: xc7z010clg400-1
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1525 ; free virtual = 7880
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3075 ; free virtual = 6125
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
@@ -409,10 +409,10 @@ Applied set_property DONT_TOUCH = true for mkid_bd_i/axi_dma_0. (constraint file
 Applied set_property DONT_TOUCH = true for mkid_bd_i/acp_smc. (constraint file  auto generated constraint, line ).
 Applied set_property DONT_TOUCH = true for mkid_bd_i/sg_smc. (constraint file  auto generated constraint, line ).
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1524 ; free virtual = 7879
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:07 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3079 ; free virtual = 6128
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:06 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1528 ; free virtual = 7885
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:07 ; elapsed = 00:00:11 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3079 ; free virtual = 6130
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start RTL Component Statistics 
@@ -434,25 +434,25 @@ Finished Part Resource Summary
 Start Cross Boundary and Area Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:07 ; elapsed = 00:00:10 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1529 ; free virtual = 7888
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:07 ; elapsed = 00:00:11 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3093 ; free virtual = 6147
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:10 ; elapsed = 00:00:15 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1421 ; free virtual = 7780
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:10 ; elapsed = 00:00:16 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3058 ; free virtual = 6110
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:00:10 ; elapsed = 00:00:15 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1421 ; free virtual = 7780
+Finished Timing Optimization : Time (s): cpu = 00:00:10 ; elapsed = 00:00:16 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3058 ; free virtual = 6110
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Technology Mapping
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:00:10 ; elapsed = 00:00:15 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1401 ; free virtual = 7760
+Finished Technology Mapping : Time (s): cpu = 00:00:10 ; elapsed = 00:00:16 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3043 ; free virtual = 6094
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start IO Insertion
@@ -470,37 +470,37 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished IO Insertion : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Writing Synthesis Report
@@ -542,23 +542,23 @@ Report Cell Usage:
 |13    |OBUF                          |    21|
 +------+------------------------------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1397 ; free virtual = 7757
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3047 ; free virtual = 6098
 ---------------------------------------------------------------------------------
 Synthesis finished with 0 errors, 0 critical warnings and 0 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:00:11 ; elapsed = 00:00:15 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1456 ; free virtual = 7815
-Synthesis Optimization Complete : Time (s): cpu = 00:00:12 ; elapsed = 00:00:17 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1456 ; free virtual = 7815
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:11 ; elapsed = 00:00:16 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3069 ; free virtual = 6121
+Synthesis Optimization Complete : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3069 ; free virtual = 6121
 INFO: [Project 1-571] Translating synthesized netlist
-Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1537 ; free virtual = 7896
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3150 ; free virtual = 6201
 INFO: [Project 1-570] Preparing netlist for logic optimization
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1484 ; free virtual = 7843
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3131 ; free virtual = 6183
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
 INFO: [Common 17-83] Releasing license: Synthesis
 49 Infos, 7 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:00:17 ; elapsed = 00:00:22 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 1517 ; free virtual = 7877
+synth_design: Time (s): cpu = 00:00:19 ; elapsed = 00:00:24 . Memory (MB): peak = 2244.547 ; gain = 0.000 ; free physical = 3131 ; free virtual = 6183
 INFO: [Common 17-1381] The checkpoint '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/synth_1/mkid_bd_wrapper.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_utilization -file mkid_bd_wrapper_utilization_synth.rpt -pb mkid_bd_wrapper_utilization_synth.pb
-INFO: [Common 17-206] Exiting Vivado at Fri Aug 14 15:58:36 2026...
+INFO: [Common 17-206] Exiting Vivado at Fri Aug 14 17:36:50 2026...

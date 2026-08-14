@@ -140,14 +140,14 @@
         <CompFileExtendedInfo CompFileName="mkid_bd.bd" FileRelPathName="ip/mkid_bd_demod_axi_0_0/mkid_bd_demod_axi_0_0.xci">
           <Proxy FileSetName="mkid_bd_demod_axi_0_0"/>
         </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="mkid_bd.bd" FileRelPathName="ip/mkid_bd_tone_gen_axi_0_0/mkid_bd_tone_gen_axi_0_0.xci">
+          <Proxy FileSetName="mkid_bd_tone_gen_axi_0_0"/>
+        </CompFileExtendedInfo>
         <CompFileExtendedInfo CompFileName="mkid_bd.bd" FileRelPathName="ip/mkid_bd_adc_intf_0_0/mkid_bd_adc_intf_0_0.xci">
           <Proxy FileSetName="mkid_bd_adc_intf_0_0"/>
         </CompFileExtendedInfo>
         <CompFileExtendedInfo CompFileName="mkid_bd.bd" FileRelPathName="ip/mkid_bd_dac_oddr_0_0/mkid_bd_dac_oddr_0_0.xci">
           <Proxy FileSetName="mkid_bd_dac_oddr_0_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="mkid_bd.bd" FileRelPathName="ip/mkid_bd_tone_gen_axi_0_0/mkid_bd_tone_gen_axi_0_0.xci">
-          <Proxy FileSetName="mkid_bd_tone_gen_axi_0_0"/>
         </CompFileExtendedInfo>
         <CompFileExtendedInfo CompFileName="mkid_bd.bd" FileRelPathName="ip/mkid_bd_axi_dma_0_0/mkid_bd_axi_dma_0_0.xci">
           <Proxy FileSetName="mkid_bd_axi_dma_0_0"/>
@@ -320,9 +320,7 @@
     </Run>
     <Run Id="mkid_bd_demod_axi_0_0_synth_1" Type="Ft3:Synth" SrcSet="mkid_bd_demod_axi_0_0" Part="xc7z010clg400-1" ConstrsSet="mkid_bd_demod_axi_0_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/mkid_bd_demod_axi_0_0_synth_1" IncludeInArchive="true">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2020">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2020"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -418,9 +416,7 @@
     </Run>
     <Run Id="mkid_bd_demod_axi_0_0_impl_1" Type="Ft2:EntireDesign" Part="xc7z010clg400-1" ConstrsSet="mkid_bd_demod_axi_0_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="mkid_bd_demod_axi_0_0_synth_1" IncludeInArchive="false" GenFullBitstream="true">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2020">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2020"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>

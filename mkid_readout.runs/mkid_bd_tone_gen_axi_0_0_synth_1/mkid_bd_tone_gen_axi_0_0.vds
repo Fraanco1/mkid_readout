@@ -2,8 +2,8 @@
 # Vivado v2020.1 (64-bit)
 # SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
 # IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
-# Start of session at: Fri Aug 14 15:40:01 2026
-# Process ID: 118556
+# Start of session at: Fri Aug 14 17:34:44 2026
+# Process ID: 372276
 # Current directory: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1
 # Command line: vivado -log mkid_bd_tone_gen_axi_0_0.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source mkid_bd_tone_gen_axi_0_0.tcl
 # Log file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/mkid_bd_tone_gen_axi_0_0.vds
@@ -21,9 +21,9 @@ INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z010
 INFO: [Device 21-403] Loading part xc7z010clg400-1
 INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
 INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
-INFO: [Synth 8-7075] Helper process launched with PID 118738
+INFO: [Synth 8-7075] Helper process launched with PID 372567
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:08 . Memory (MB): peak = 2079.875 ; gain = 0.000 ; free physical = 2252 ; free virtual = 7192
+Starting RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:08 . Memory (MB): peak = 2078.441 ; gain = 0.000 ; free physical = 1536 ; free virtual = 4607
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-638] synthesizing module 'mkid_bd_tone_gen_axi_0_0' [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/synth/mkid_bd_tone_gen_axi_0_0.vhd:84]
 	Parameter N_TONES bound to: 16 - type: integer 
@@ -134,18 +134,18 @@ INFO: [Synth 8-6155] done synthesizing module 'tone_gen_axi' (12#1) [/home/franc
 INFO: [Synth 8-6155] done synthesizing module 'tone_gen_axi_wrap' (13#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/new/tone_gen_axi_wrap.v:6]
 INFO: [Synth 8-256] done synthesizing module 'mkid_bd_tone_gen_axi_0_0' (14#1) [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.srcs/sources_1/bd/mkid_bd/ip/mkid_bd_tone_gen_axi_0_0/synth/mkid_bd_tone_gen_axi_0_0.vhd:84]
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:06 ; elapsed = 00:00:13 . Memory (MB): peak = 2079.875 ; gain = 0.000 ; free physical = 2034 ; free virtual = 7004
+Finished RTL Elaboration : Time (s): cpu = 00:00:07 ; elapsed = 00:00:14 . Memory (MB): peak = 2078.441 ; gain = 0.000 ; free physical = 1135 ; free virtual = 4212
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:07 ; elapsed = 00:00:14 . Memory (MB): peak = 2079.875 ; gain = 0.000 ; free physical = 1908 ; free virtual = 6877
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:07 ; elapsed = 00:00:15 . Memory (MB): peak = 2078.441 ; gain = 0.000 ; free physical = 1094 ; free virtual = 4174
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:07 ; elapsed = 00:00:14 . Memory (MB): peak = 2079.875 ; gain = 0.000 ; free physical = 1908 ; free virtual = 6877
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:07 ; elapsed = 00:00:15 . Memory (MB): peak = 2078.441 ; gain = 0.000 ; free physical = 1094 ; free virtual = 4174
 ---------------------------------------------------------------------------------
-Netlist sorting complete. Time (s): cpu = 00:00:00.11 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2079.875 ; gain = 0.000 ; free physical = 1924 ; free virtual = 6895
+Netlist sorting complete. Time (s): cpu = 00:00:00.12 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2078.441 ; gain = 0.000 ; free physical = 1047 ; free virtual = 4128
 INFO: [Project 1-570] Preparing netlist for logic optimization
 
 Processing XDC Constraints
@@ -156,20 +156,20 @@ Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_r
 Finished Parsing XDC File [/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/dont_touch.xdc]
 Completed Processing XDC Constraints
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2200.742 ; gain = 0.000 ; free physical = 1717 ; free virtual = 6686
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2199.309 ; gain = 0.000 ; free physical = 232 ; free virtual = 3306
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-Constraint Validation Runtime : Time (s): cpu = 00:00:00.16 ; elapsed = 00:00:00.09 . Memory (MB): peak = 2200.742 ; gain = 0.000 ; free physical = 1714 ; free virtual = 6683
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.21 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2199.309 ; gain = 0.000 ; free physical = 279 ; free virtual = 3282
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:11 ; elapsed = 00:00:20 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 1876 ; free virtual = 6848
+Finished Constraint Validation : Time (s): cpu = 00:00:12 ; elapsed = 00:00:22 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 832 ; free virtual = 3833
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
 ---------------------------------------------------------------------------------
 Loading part: xc7z010clg400-1
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:11 ; elapsed = 00:00:20 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 1876 ; free virtual = 6848
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:12 ; elapsed = 00:00:22 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 833 ; free virtual = 3833
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
@@ -192,12 +192,12 @@ Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[7].u_dds . (co
 Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[8].u_dds . (constraint file  auto generated constraint, line ).
 Applied set_property DONT_TOUCH = true for U0/u/u_tone_gen/\g_dds[9].u_dds . (constraint file  auto generated constraint, line ).
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:11 ; elapsed = 00:00:20 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 1871 ; free virtual = 6843
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:12 ; elapsed = 00:00:22 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 833 ; free virtual = 3833
 ---------------------------------------------------------------------------------
 WARNING: [Synth 8-6040] Register i_rtl.i_quarter_table.i_has_sin.i_addr_mod_stage1.mod_sin_addr_reg driving address of a ROM cannot be packed in BRAM/URAM because of presence of initial value.
 WARNING: [Synth 8-6040] Register i_rtl.i_quarter_table.i_has_cos.i_addr_mod_stage1.mod_cos_addr_reg driving address of a ROM cannot be packed in BRAM/URAM because of presence of initial value.
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:12 ; elapsed = 00:00:21 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 1887 ; free virtual = 6853
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:13 ; elapsed = 00:00:23 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 866 ; free virtual = 3868
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start RTL Component Statistics 
@@ -218,25 +218,25 @@ Finished Part Resource Summary
 Start Cross Boundary and Area Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:15 ; elapsed = 00:00:25 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3591 ; free virtual = 8577
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:17 ; elapsed = 00:00:27 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2193 ; free virtual = 5203
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:18 ; elapsed = 00:00:30 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3253 ; free virtual = 8256
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:21 ; elapsed = 00:00:33 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2047 ; free virtual = 5057
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:00:19 ; elapsed = 00:00:30 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3243 ; free virtual = 8246
+Finished Timing Optimization : Time (s): cpu = 00:00:22 ; elapsed = 00:00:34 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2037 ; free virtual = 5047
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Technology Mapping
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:00:21 ; elapsed = 00:00:34 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 2949 ; free virtual = 7958
+Finished Technology Mapping : Time (s): cpu = 00:00:23 ; elapsed = 00:00:37 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2065 ; free virtual = 5059
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start IO Insertion
@@ -254,37 +254,37 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:00:24 ; elapsed = 00:00:36 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3179 ; free virtual = 8188
+Finished IO Insertion : Time (s): cpu = 00:00:26 ; elapsed = 00:00:39 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2093 ; free virtual = 5097
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3179 ; free virtual = 8188
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:26 ; elapsed = 00:00:39 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2095 ; free virtual = 5100
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3185 ; free virtual = 8194
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:26 ; elapsed = 00:00:40 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2097 ; free virtual = 5102
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3184 ; free virtual = 8193
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:26 ; elapsed = 00:00:40 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2097 ; free virtual = 5102
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3182 ; free virtual = 8191
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:26 ; elapsed = 00:00:40 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2097 ; free virtual = 5102
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3182 ; free virtual = 8191
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:26 ; elapsed = 00:00:40 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2097 ; free virtual = 5102
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Writing Synthesis Report
@@ -315,28 +315,28 @@ Report Cell Usage:
 |13    |FDRE     |  3808|
 +------+---------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3182 ; free virtual = 8191
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:26 ; elapsed = 00:00:40 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2097 ; free virtual = 5102
 ---------------------------------------------------------------------------------
 Synthesis finished with 0 errors, 0 critical warnings and 2 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:00:22 ; elapsed = 00:00:35 . Memory (MB): peak = 2200.742 ; gain = 0.000 ; free physical = 3178 ; free virtual = 8187
-Synthesis Optimization Complete : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3178 ; free virtual = 8187
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:24 ; elapsed = 00:00:37 . Memory (MB): peak = 2199.309 ; gain = 0.000 ; free physical = 2149 ; free virtual = 5154
+Synthesis Optimization Complete : Time (s): cpu = 00:00:26 ; elapsed = 00:00:40 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2149 ; free virtual = 5154
 INFO: [Project 1-571] Translating synthesized netlist
-Netlist sorting complete. Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2200.742 ; gain = 0.000 ; free physical = 3259 ; free virtual = 8268
+Netlist sorting complete. Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.08 . Memory (MB): peak = 2199.309 ; gain = 0.000 ; free physical = 2252 ; free virtual = 5256
 INFO: [Netlist 29-17] Analyzing 438 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-570] Preparing netlist for logic optimization
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2200.742 ; gain = 0.000 ; free physical = 3167 ; free virtual = 8176
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2199.309 ; gain = 0.000 ; free physical = 2214 ; free virtual = 5219
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
 INFO: [Common 17-83] Releasing license: Synthesis
 27 Infos, 42 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:00:32 ; elapsed = 00:00:44 . Memory (MB): peak = 2200.742 ; gain = 120.867 ; free physical = 3228 ; free virtual = 8237
+synth_design: Time (s): cpu = 00:00:34 ; elapsed = 00:00:47 . Memory (MB): peak = 2199.309 ; gain = 120.867 ; free physical = 2221 ; free virtual = 5226
 INFO: [Common 17-1381] The checkpoint '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/mkid_bd_tone_gen_axi_0_0.dcp' has been generated.
 WARNING: [Common 17-576] 'use_project_ipc' is deprecated. This option is deprecated and no longer used.
 INFO: [Coretcl 2-1174] Renamed 419 cell refs.
 INFO: [Common 17-1381] The checkpoint '/home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/mkid_readout.runs/mkid_bd_tone_gen_axi_0_0_synth_1/mkid_bd_tone_gen_axi_0_0.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_utilization -file mkid_bd_tone_gen_axi_0_0_utilization_synth.rpt -pb mkid_bd_tone_gen_axi_0_0_utilization_synth.pb
-INFO: [Common 17-206] Exiting Vivado at Fri Aug 14 15:40:56 2026...
+INFO: [Common 17-206] Exiting Vivado at Fri Aug 14 17:35:42 2026...

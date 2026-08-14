@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="mkid_bd_axi_dma_0_0_synth_1" LaunchPart="xc7z010clg400-1" LaunchTime="1786732797">
+<GenRun Id="mkid_bd_axi_dma_0_0_synth_1" LaunchPart="xc7z010clg400-1" LaunchTime="1786739680">
+  <File Type="VDS-TIMING-PB" Name="mkid_bd_axi_dma_0_0_timing_summary_synth.pb"/>
+  <File Type="VDS-TIMINGSUMMARY" Name="mkid_bd_axi_dma_0_0_timing_summary_synth.rpt"/>
+  <File Type="RDS-DCP" Name="mkid_bd_axi_dma_0_0.dcp"/>
+  <File Type="RDS-UTIL-PB" Name="mkid_bd_axi_dma_0_0_utilization_synth.pb"/>
+  <File Type="RDS-UTIL" Name="mkid_bd_axi_dma_0_0_utilization_synth.rpt"/>
+  <File Type="RDS-PROPCONSTRS" Name="mkid_bd_axi_dma_0_0_drc_synth.rpt"/>
+  <File Type="RDS-RDS" Name="mkid_bd_axi_dma_0_0.vds"/>
   <File Type="REPORTS-TCL" Name="mkid_bd_axi_dma_0_0_reports.tcl"/>
   <File Type="PA-TCL" Name="mkid_bd_axi_dma_0_0.tcl"/>
-  <File Type="RDS-DCP" Name="mkid_bd_axi_dma_0_0.dcp"/>
-  <File Type="RDS-RDS" Name="mkid_bd_axi_dma_0_0.vds"/>
   <FileSet Name="sources" Type="BlockSrcs" RelSrcDir="$PSRCDIR/mkid_bd_axi_dma_0_0">
     <File Path="$PSRCDIR/sources_1/bd/mkid_bd/ip/mkid_bd_axi_dma_0_0/mkid_bd_axi_dma_0_0.xci">
       <FileInfo>

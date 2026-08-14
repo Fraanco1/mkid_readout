@@ -2,11 +2,12 @@
 # Vivado v2020.1 (64-bit)
 # SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
 # IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
-# Start of session at: Fri Aug 14 16:08:33 2026
-# Process ID: 247016
+# Start of session at: Fri Aug 14 17:34:26 2026
+# Process ID: 371488
 # Current directory: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout
-# Command line: vivado -mode batch -source scripts/convert_to_bitbin.tcl.
+# Command line: vivado -mode batch -source scripts/build_bitstream.tcl -notrace mkid_readout.xpr
 # Log file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/vivado.log
 # Journal file: /home/franco/Documents/Balseiro/Tesis/FPGA/mkid_readout/vivado.jou
 #-----------------------------------------------------------
-source scripts/convert_to_bitbin.tcl.
+open_project mkid_readout.xpr
+source scripts/build_bitstream.tcl -notrace

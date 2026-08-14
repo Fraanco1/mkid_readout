@@ -273,22 +273,21 @@ module demod_axi #(
                 tx_busy       <= 1'b1;
                 tx_cnt        <= '0;
                 snap_ready    <= 1'b0;
-                m_axis_tvalid <= 1'b1;
-                // Placeholder; will be updated on next cycle when TREADY and
-                // snapshots have been latched.
+                m_axis_tvalid <= 1'b0;  // Don't assert TVALID yet; wait for snap_ready
                 m_axis_tdata  <= '0;
                 m_axis_tlast  <= 1'b0;
             end
+        end else if (!snap_ready) begin
+            // First cycle after result_valid: snapshots now hold fresh data.
+            // Assert TVALID with i_snap[0] from the stable snapshot (not combinatorial).
+            m_axis_tvalid <= 1'b1;
+            m_axis_tdata  <= 32'(i_snap[0]);
+            snap_ready    <= 1'b1;
+            // tx_cnt stays at 0; will increment on next cycle if TREADY
         end else if (m_axis_tready) begin
-            // On the first cycle after result_valid, send i_snap[0] from the
-            // freshly-captured snapshot instead of reading the combinatorial
-            // i_result path (which has timing issues).  This adds one flit of
-            // latency but ensures all 32 flits come from the stable snapshot.
-            if (!snap_ready) begin
-                snap_ready   <= 1'b1;
-                // First flit from snapshot (now valid after result_valid latched it)
-                m_axis_tdata <= 32'(i_snap[0]);
-            end else if (tx_cnt == 5'd31) begin
+            // TVALID is already high; DMA is accepting data.
+            // Send flits 1-31 and handle packet completion.
+            if (tx_cnt == 5'd31) begin
                 // Last flit of this packet accepted.
                 // Always release the bus and wait for the next result_valid.
                 // TLAST was already on the wire for the n_pkt-th packet;
