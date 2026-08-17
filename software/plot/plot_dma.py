@@ -103,10 +103,10 @@ def main():
     for col, ch in enumerate(channels):
         ax_a, ax_p = axes[0, col], axes[1, col]
 
-        '''ax_a.plot(t, amp_dB[:, ch], color="steelblue", lw=0.6,
+        ax_a.plot(t, amp_dB[:, ch], color="steelblue", lw=0.6,
                   alpha=0.4 if args.notch else 1.0,
                   label="crudo" if args.notch else None)
-        '''
+        
         if args.notch:
             ax_a.plot(t, amp_f[:, ch], color="navy", lw=0.8, label="notcheado")
             ax_a.legend(fontsize=8)
